@@ -4,8 +4,6 @@ Android 10以降で使える休憩アプリです。選んだアプリの利用�
 
 [最新版の scene-break.apk をダウンロード](https://github.com/yussak/scene-break/releases/latest/download/scene-break.apk)
 
-**旧名 cat break を含む v0.1.75 以前をお使いの方へ**　配布先の変更に伴い、一度だけ上のリンクから APK を開き「更新」を選んでください。アンインストールせずに更新すると設定を引き継げます。次回からはアプリ内で更新できます。
-
 <p>
   <img src="docs/scene-settings.png" width="265" alt="scene break の設定画面">
   <img src="docs/scene-landscape.png" width="265" alt="休憩中の風景写真と残り時間">
@@ -135,15 +133,9 @@ scene breakは画面を開いたときに公開リリースを確認し、画面
 
 手動で配布するときは **Actions → Release APK → Run workflow** を開き、ブランチに `main` を選びます。
 
-アプリIDは `app.catpause` です。旧ファイル名でのダウンロードに対応するため、同一のAPKを `cat-break.apk` という名前でも公開します。
+アプリIDは `app.catpause` です。
 
 ## ソースからビルドする
-
-旧リポジトリをHTTPSでクローン済みの場合は、作業ディレクトリで次のコマンドを実行して接続先を変更できます。
-
-```sh
-git remote set-url origin https://github.com/yussak/scene-break.git
-```
 
 [レイヤー構成と監視処理の流れ](docs/architecture.md)
 
