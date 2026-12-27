@@ -2,9 +2,9 @@
 
 Android 10以降で使える休憩アプリです。選んだアプリの利用時間が上限に達すると、自然の風景や猫のアニメーションとともに5分間の休憩が始まります。
 
-[最新版の scene-break.apk をダウンロード](https://github.com/yussak/cat-break/releases/latest/download/scene-break.apk)
+[最新版の scene-break.apk をダウンロード](https://github.com/yussak/scene-break/releases/latest/download/scene-break.apk)
 
-旧名は **cat break** です。アンインストールせずに上書き更新すると、対象アプリや上限時間などの設定を引き継げます。
+**旧名 cat break を含む v0.1.75 以前をお使いの方へ**　配布先の変更に伴い、一度だけ上のリンクから APK を開き「更新」を選んでください。アンインストールせずに更新すると設定を引き継げます。次回からはアプリ内で更新できます。
 
 <p>
   <img src="docs/scene-settings.png" width="265" alt="scene break の設定画面">
@@ -113,7 +113,7 @@ scene breakは画面を開いたときに公開リリースを確認し、画面
 - 新しいバージョンがある場合は「ダウンロードして更新」が表示されます。タップするとAPKをダウンロードし、署名などの検証が済むと自動でインストールを開始します。ダウンロード中に画面を離れた場合は、戻ったときにインストールに進みます。
 - 「インストールを許可」と表示されたら、そのボタンからAndroidの設定を開き、scene breakからのインストールを許可して戻ります。
 - Androidのインストール確認や Google Play プロテクトの画面が出たら、その案内に従います。
-- APKから手動で更新する場合は、スマホで最新版をダウンロードし、ファイルを開いて「更新」を選びます。上書き更新で対象アプリと上限の設定を引き継げます。[最新版APKの固定URL](https://github.com/yussak/cat-break/releases/latest/download/scene-break.apk)
+- APKから手動で更新する場合は、スマホで最新版をダウンロードし、ファイルを開いて「更新」を選びます。上書き更新で対象アプリと上限の設定を引き継げます。[最新版APKの固定URL](https://github.com/yussak/scene-break/releases/latest/download/scene-break.apk)
 
 ## GitHub Actionsで配布する
 
@@ -121,7 +121,7 @@ scene breakは画面を開いたときに公開リリースを確認し、画面
 
 手動で配布するときは **Actions → Release APK → Run workflow** を開き、ブランチに `main` を選びます。
 
-アプリIDは `app.catpause` です。旧版のアプリ内更新に対応するため、リポジトリのURLを維持し、同一のAPKを `cat-break.apk` という名前でも公開します。
+アプリIDは `app.catpause` です。旧ファイル名でのダウンロードに対応するため、同一のAPKを `cat-break.apk` という名前でも公開します。
 
 ## ソースからビルドする
 
