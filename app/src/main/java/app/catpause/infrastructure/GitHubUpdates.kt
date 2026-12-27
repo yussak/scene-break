@@ -108,7 +108,7 @@ internal class GitHubUpdates(private val context: Context) : AppUpdateSource {
     }
 
     internal companion object {
-        private const val REPOSITORY = "yussak/cat-break"
+        private const val REPOSITORY = "yussak/scene-break"
         private const val APK_NAME = "scene-break.apk"
         private const val MAX_METADATA_BYTES = 512 * 1024L
         private const val MAX_APK_BYTES = 64 * 1024 * 1024L

@@ -20,7 +20,7 @@ export GH_CONFIG_DIR="$(mktemp -d)"
 unset GH_TOKEN GITHUB_TOKEN
 gh auth login --hostname github.com --web
 
-repo=yussak/cat-break
+repo=yussak/scene-break
 keystore=/workspace/work/toolchain/android-user/debug.keystore
 base64 < "$keystore" | tr -d '\r\n' | gh secret set APK_KEYSTORE_BASE64 --repo "$repo"
 gh secret set APK_KEYSTORE_PASSWORD --repo "$repo"

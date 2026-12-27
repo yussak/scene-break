@@ -90,7 +90,7 @@ class GitHubUpdatesTest {
     }
 
     private companion object {
-        const val URL = "https://github.com/yussak/cat-break/releases/download/apk-7/scene-break.apk"
+        const val URL = "https://github.com/yussak/scene-break/releases/download/apk-7/scene-break.apk"
         val DIGEST = "a".repeat(64)
     }
 }

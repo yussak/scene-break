@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: cat-break-release
+  group: scene-break-release
   queue: max
 
 jobs:
@@ -92,7 +92,7 @@ jobs:
           done
 
           umask 077
-          CAT_BREAK_KEYSTORE=$(mktemp "$RUNNER_TEMP/cat-break-signing.XXXXXX")
+          CAT_BREAK_KEYSTORE=$(mktemp "$RUNNER_TEMP/scene-break-signing.XXXXXX")
           export CAT_BREAK_KEYSTORE
           trap 'rm -f -- "$CAT_BREAK_KEYSTORE"' EXIT
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$CAT_BREAK_KEYSTORE"
@@ -129,7 +129,7 @@ jobs:
           legacy="$RUNNER_TEMP/cat-break.apk"
           cp "$apk" "$legacy"
           notes="$RUNNER_TEMP/scene-break-release-notes.md"
-          printf 'scene-break.apk を端末で開き、インストールまたは更新してください。旧版の更新用に同じファイルを cat-break.apk としても配布しています。\n\nコミット `%s`\n' "$GITHUB_SHA" > "$notes"
+          printf 'scene-break.apk を端末で開き、インストールまたは更新してください。0.1.75以前からの更新には、scene-break.apk を手動で上書きインストールしてください。アンインストールは不要です。\n\nコミット `%s`\n' "$GITHUB_SHA" > "$notes"
 
           existing=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft' 2>/dev/null || true)
           if [[ "$existing" == true ]]; then

@@ -2,9 +2,9 @@
 
 Android 10以降で使える休憩アプリです。選んだアプリの利用時間が上限に達すると、自然の風景や猫のアニメーションとともに5分間の休憩が始まります。
 
-[最新版の scene-break.apk をダウンロード](https://github.com/yussak/cat-break/releases/latest/download/scene-break.apk)
+[最新版の scene-break.apk をダウンロード](https://github.com/yussak/scene-break/releases/latest/download/scene-break.apk)
 
-旧名は **cat break** です。アンインストールせずに上書き更新すると、対象アプリや上限時間などの設定を引き継げます。
+**旧名 cat break を含む v0.1.75 以前をお使いの方へ**　配布先の変更に伴い、一度だけ上のリンクから APK を開き「更新」を選んでください。アンインストールせずに更新すると設定を引き継げます。次回からはアプリ内で更新できます。
 
 <p>
   <img src="docs/scene-settings.png" width="265" alt="scene break の設定画面">
@@ -13,11 +13,23 @@ Android 10以降で使える休憩アプリです。選んだアプリの利用�
 
 設定画面はAndroid 16のテスト環境で、動作確認用の上限を3秒にした例です。
 
-## 猫と風景写真を切り替える
+## 自然の風景でひと休み
 
-初期設定では、海や山など9枚の写真からランダムに1枚を表示します。5分間は同じ写真のままで、次の休憩で写真が変わります。写真はアプリに同梱しているのでオフラインで使えます。[写真の出典と利用条件](docs/landscapes.md)
+初期設定では、休憩のたびに9枚の自然写真から1枚をランダムに選びます。5分間は同じ風景のままです。途中でホーム画面に移っても、同じ休憩に戻ると元の写真が表示されます。監視サービスが動いている間は、9枚をひと通り表示するまで同じ写真は選ばれません。
 
-トップ画面の **「休憩中に猫を表示」** をオンにすると、猫のアニメーションに切り替わります。オフにすると風景写真に戻ります。以前のバージョンで保存した表示設定は引き継がれます。風景写真では「退いてもらう」が「休憩を終了」に変わります。長押しの時間と集中モードの動作は共通です。
+写真はアプリに同梱しているため、オフラインでも表示できます。[写真の出典と利用条件](docs/landscapes.md)
+
+| 波打ち際 | 砂丘 | 夕暮れの桟橋 |
+| :---: | :---: | :---: |
+| <img src="docs/nature/waves.png" width="210" alt="青い海と白い波"> | <img src="docs/nature/dunes.png" width="210" alt="砂丘に続く足跡"> | <img src="docs/nature/pier.png" width="210" alt="夕暮れの湖に伸びる桟橋"> |
+| **山と湖** | **森のシダ** | **秋の谷** |
+| <img src="docs/nature/lake.png" width="210" alt="草原と湖の向こうに広がる山並み"> | <img src="docs/nature/ferns.png" width="210" alt="深緑のシダの葉"> | <img src="docs/nature/valley.png" width="210" alt="岩山に囲まれた紅葉の谷"> |
+| **赤い峡谷** | **雪の稜線** | **星空と雪山** |
+| <img src="docs/nature/canyon.png" width="210" alt="赤い岩の間からのぞく青空"> | <img src="docs/nature/ridges.png" width="210" alt="雪をまとった岩峰"> | <img src="docs/nature/snow.png" width="210" alt="星空の下の雪山"> |
+
+上の9枚はAndroid 16の集中モードで撮影した休憩画面です。通常モードでは「休憩を終了」ボタンが表示されます。
+
+[猫のアニメーション](#4匹の猫と12通りの過ごし方)に切り替えるには、トップ画面で **「休憩中に猫を表示」** をオンにします。オフにすると自然の風景に戻ります。
 
 ## アプリごとに上限を決める
 
@@ -54,7 +66,9 @@ AndroidのMediaSessionから再生中の動画タイトルと再生状態を取�
 - **通常モード（オフ）** では「退いてもらう」または「休憩を終了」を10秒間長押しすると、休憩が終わりホーム画面に戻ります。
 - **集中モード（オン）** では猫と風景写真のどちらでも終了ボタンは表示されません。休憩が終わるまで待ちます。
 
-![通常モードで残り時間と「退いてもらう」ボタンを表示](docs/normal.gif)
+| 通常モード | 集中モード |
+| :---: | :---: |
+| <img src="docs/nature/lake-normal.png" width="250" alt="湖の写真、残り時間と休憩を終了ボタン"> | <img src="docs/nature/lake.png" width="250" alt="湖の写真と残り時間のみ"> |
 
 ### 通常モードで長押ししている間
 
@@ -113,7 +127,7 @@ scene breakは画面を開いたときに公開リリースを確認し、画面
 - 新しいバージョンがある場合は「ダウンロードして更新」が表示されます。タップするとAPKをダウンロードし、署名などの検証が済むと自動でインストールを開始します。ダウンロード中に画面を離れた場合は、戻ったときにインストールに進みます。
 - 「インストールを許可」と表示されたら、そのボタンからAndroidの設定を開き、scene breakからのインストールを許可して戻ります。
 - Androidのインストール確認や Google Play プロテクトの画面が出たら、その案内に従います。
-- APKから手動で更新する場合は、スマホで最新版をダウンロードし、ファイルを開いて「更新」を選びます。上書き更新で対象アプリと上限の設定を引き継げます。[最新版APKの固定URL](https://github.com/yussak/cat-break/releases/latest/download/scene-break.apk)
+- APKから手動で更新する場合は、スマホで最新版をダウンロードし、ファイルを開いて「更新」を選びます。上書き更新で対象アプリと上限の設定を引き継げます。[最新版APKの固定URL](https://github.com/yussak/scene-break/releases/latest/download/scene-break.apk)
 
 ## GitHub Actionsで配布する
 
@@ -121,9 +135,15 @@ scene breakは画面を開いたときに公開リリースを確認し、画面
 
 手動で配布するときは **Actions → Release APK → Run workflow** を開き、ブランチに `main` を選びます。
 
-アプリIDは `app.catpause` です。旧版のアプリ内更新に対応するため、リポジトリのURLを維持し、同一のAPKを `cat-break.apk` という名前でも公開します。
+アプリIDは `app.catpause` です。旧ファイル名でのダウンロードに対応するため、同一のAPKを `cat-break.apk` という名前でも公開します。
 
 ## ソースからビルドする
+
+旧リポジトリをHTTPSでクローン済みの場合は、作業ディレクトリで次のコマンドを実行して接続先を変更できます。
+
+```sh
+git remote set-url origin https://github.com/yussak/scene-break.git
+```
 
 [レイヤー構成と監視処理の流れ](docs/architecture.md)
 
