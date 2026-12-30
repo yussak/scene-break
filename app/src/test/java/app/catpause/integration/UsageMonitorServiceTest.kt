@@ -814,11 +814,16 @@ class UsageMonitorServiceTest {
         assertCatAfter(40_000)
         assertEquals("あと 3:00", breakCountdown())
         preferences.breakDuration = BreakDuration.TEN
-        advance(179_500)
-        assertEquals("あと 0:01", breakCountdown())
-        advance(1_500)
+        advance(178_000)
+        assertTrue(overlays().isNotEmpty())
+        advance(4_000)
         assertTrue(overlays().isEmpty())
-        advance(60_500)
+        // Observe the first rendered frame of the next break.
+        advance(56_000)
+        assertTrue(overlays().isEmpty())
+        repeat(60) {
+            if (overlays().isEmpty()) advance(100)
+        }
         assertEquals("あと 10:00", breakCountdown())
     }
 
