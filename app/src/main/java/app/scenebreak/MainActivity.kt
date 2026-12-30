@@ -192,13 +192,10 @@ open class MainActivity : Activity() {
     }
 
     private fun showFocusOptions() {
-        findViewById<Button>(R.id.focus_picker).apply {
-            visibility = if (preferences.focusMode) View.VISIBLE else View.GONE
-            text = if (preferences.focusSelectedOnly) {
-                getString(R.string.focus_picker_count, preferences.focusApps.size, preferences.appLimits.size)
-            } else {
-                getString(R.string.focus_picker_all)
-            }
+        findViewById<Button>(R.id.focus_picker).text = when {
+            !preferences.focusMode -> getString(R.string.focus_mode)
+            !preferences.focusSelectedOnly -> getString(R.string.focus_picker_all)
+            else -> getString(R.string.focus_picker_count, preferences.focusApps.size, preferences.appLimits.size)
         }
     }
 

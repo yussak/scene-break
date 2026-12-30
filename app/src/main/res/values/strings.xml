@@ -60,6 +60,6 @@
     <string name="focus_selected">指定したアプリのみ</string>
     <string name="focus_empty">対象が未選択のため、すべて通常モードです。</string>
     <string name="focus_picker_title">集中モードの対象アプリ</string>
-    <string name="focus_picker_all">対象アプリ（すべて）  〉</string>
-    <string name="focus_picker_count">対象アプリ（%1$d/%2$d）  〉</string>
+    <string name="focus_picker_all">集中モード（すべて）</string>
+    <string name="focus_picker_count">集中モード（%1$d/%2$d）</string>
 </resources>

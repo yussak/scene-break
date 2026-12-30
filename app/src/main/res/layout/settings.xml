@@ -128,20 +128,29 @@
                     style="@style/BreakChoice" />
             </RadioGroup>
 
-            <Switch
-                android:id="@+id/focus_mode_switch"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:text="@string/focus_mode"
-                android:textSize="17sp" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-            <Button
-                android:id="@+id/focus_picker"
-                style="@style/SettingsButton"
-                android:paddingStart="0dp"
-                android:paddingEnd="0dp"
-                android:visibility="gone" />
+                <Button
+                    android:id="@+id/focus_picker"
+                    style="@style/SettingsButton"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:paddingStart="0dp"
+                    android:paddingEnd="4dp"
+                    android:text="@string/focus_mode" />
+
+                <Switch
+                    android:id="@+id/focus_mode_switch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/focus_mode"
+                    android:minWidth="48dp"
+                    android:minHeight="48dp" />
+            </LinearLayout>
 
             <Button
                 android:id="@+id/free_time"
