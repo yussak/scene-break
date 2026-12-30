@@ -136,6 +136,54 @@
                 android:text="@string/focus_mode"
                 android:textSize="17sp" />
 
+            <LinearLayout
+                android:id="@+id/focus_options"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <RadioGroup
+                    android:id="@+id/focus_scope"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <RadioButton
+                        android:id="@+id/focus_all"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:text="@string/focus_all" />
+
+                    <RadioButton
+                        android:id="@+id/focus_selected"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:text="@string/focus_selected" />
+                </RadioGroup>
+
+                <LinearLayout
+                    android:id="@+id/focus_apps"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="24dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/focus_empty"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/focus_empty" />
+
+                    <LinearLayout
+                        android:id="@+id/focus_choices"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </LinearLayout>
+            </LinearLayout>
+
             <Button
                 android:id="@+id/free_time"
                 style="@style/SettingsButton"

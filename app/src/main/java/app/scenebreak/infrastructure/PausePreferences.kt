@@ -79,6 +79,7 @@ internal class PausePreferences(context: Context) : SettingsRepository {
     override fun removeTarget(packageName: String) {
         if (packageName == YOUTUBE) youtubeRule = YouTubeRule()
         storage.edit()
+            .putStringSet(FOCUS_APPS, focusApps - packageName)
             .remove(LIMIT_PREFIX + packageName)
             .remove(ENABLED_PREFIX + packageName)
             .apply()
@@ -99,6 +100,14 @@ internal class PausePreferences(context: Context) : SettingsRepository {
         get() = storage.getBoolean(FOCUS_MODE, false)
         set(value) = storage.edit().putBoolean(FOCUS_MODE, value).apply()
 
+    override var focusSelectedOnly: Boolean
+        get() = storage.getBoolean(FOCUS_SELECTED_ONLY, false)
+        set(value) = storage.edit().putBoolean(FOCUS_SELECTED_ONLY, value).apply()
+
+    override var focusApps: Set<String>
+        get() = storage.getStringSet(FOCUS_APPS, null).orEmpty()
+        set(value) = storage.edit().putStringSet(FOCUS_APPS, value).apply()
+
     override var youtubeRule: YouTubeRule
         get() = YouTubeRule(
             storage.getBoolean(YOUTUBE_ENABLED, false),
@@ -115,6 +124,8 @@ internal class PausePreferences(context: Context) : SettingsRepository {
         const val YOUTUBE_ENABLED = "youtube_enabled"
         const val YOUTUBE_WORDS = "youtube_words"
         const val BREAK_MINUTES = "break_minutes"
+        const val FOCUS_SELECTED_ONLY = "focus_selected_only"
+        const val FOCUS_APPS = "focus_apps"
         const val FOCUS_MODE = "focus_mode"
         private const val ENABLED_PREFIX = "app_enabled:"
         private const val LIMIT_PREFIX = "app_limit:"

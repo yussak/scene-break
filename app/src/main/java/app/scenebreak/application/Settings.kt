@@ -10,6 +10,12 @@ internal interface SettingsRepository {
     var freeTime: FreeTime?
     var enabled: Boolean
     var focusMode: Boolean
+    var focusSelectedOnly: Boolean
+    var focusApps: Set<String>
+
+    fun focusEnabledFor(app: String?): Boolean =
+        focusMode && (!focusSelectedOnly || app != null && app in focusApps)
+
     val appLimits: Map<String, Int>
     fun limitFor(packageName: String): Int?
     fun setLimit(packageName: String, seconds: Int)
