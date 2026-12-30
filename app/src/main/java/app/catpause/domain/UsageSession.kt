@@ -3,8 +3,6 @@ package app.catpause.domain
 internal class UsageSession {
     private var foregroundSince: Long? = null
     private var elapsedBeforePause = 0L
-    var breakDurationMillis = 0L
-        private set
     private var breakEndsAt = 0L
 
     fun enter(now: Long) {
@@ -29,7 +27,6 @@ internal class UsageSession {
     }
 
     fun startBreak(now: Long, duration: Long) {
-        breakDurationMillis = duration
         breakEndsAt = now + duration
         elapsedBeforePause = 0L
         foregroundSince = breakEndsAt

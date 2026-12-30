@@ -12,7 +12,7 @@ class MonitorUseCaseTest {
         var deadline: Long? = null
         var confirm: (() -> Unit)? = null
 
-        override fun show(remainingMillis: Long, endsAt: Long, durationMillis: Long, onConfirmed: () -> Unit) {
+        override fun show(remainingMillis: Long, endsAt: Long, onConfirmed: () -> Unit) {
             remaining = remainingMillis
             deadline = endsAt
             confirm = onConfirmed

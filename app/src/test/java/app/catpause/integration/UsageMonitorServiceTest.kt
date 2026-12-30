@@ -25,7 +25,6 @@ import android.widget.EditText
 import android.widget.ImageView
 import android.widget.ListView
 import android.widget.RadioButton
-import android.widget.Switch
 import android.widget.TextView
 import app.catpause.MainActivity
 import app.catpause.R
@@ -125,7 +124,7 @@ class UsageMonitorServiceTest {
         assertTrue(overlays().isEmpty())
 
         openWindow(TARGET_APP)
-        assertCatAfter(40_000)
+        assertBreakAfter(40_000)
     }
 
     @Test
@@ -157,41 +156,22 @@ class UsageMonitorServiceTest {
     }
 
     @Test
-    fun `a brief pause in the target app keeps the cat visible`() {
-        preferences.landscapeMode = false
+    fun `a brief pause in the target app keeps the overlay visible`() {
         preferences.setLimit(TARGET_APP.packageName, 10)
         openWindow(TARGET_APP)
-        assertCatAfter(10_000)
-        val cat = overlays().single()
-        val image = cat.findViewById<ImageView>(R.id.break_cat)
-        val shownCat = checkNotNull(image.drawable)
-        assertTrue(shadowOf(shownCat).createdFromResId in setOf(
-            R.drawable.break_guitar,
-            R.drawable.break_guitar_tortoiseshell,
-            R.drawable.break_guitar_calico,
-            R.drawable.break_piano_tuxedo,
-            R.drawable.break_game_tabby,
-            R.drawable.break_game_calico,
-            R.drawable.break_game_tuxedo,
-            R.drawable.break_game_tortoiseshell,
-            R.drawable.break_reading_tabby,
-            R.drawable.break_reading_calico,
-            R.drawable.break_reading_tuxedo,
-            R.drawable.break_reading_tortoiseshell,
-            R.drawable.cat_tabby,
-            R.drawable.cat_calico,
-            R.drawable.cat_tuxedo,
-            R.drawable.cat_tortoiseshell
-        ))
+        assertBreakAfter(10_000)
+        val overlay = overlays().single()
+        val image = overlay.findViewById<ImageView>(R.id.break_landscape)
+        val original = checkNotNull(image.drawable)
 
         advance(600)
         recordEvent(TARGET_APP, UsageEvents.Event.ACTIVITY_PAUSED)
         advance(400)
-        assertEquals(cat, overlays().single())
+        assertEquals(overlay, overlays().single())
 
         openWindow(TARGET_APP)
-        assertEquals(cat, overlays().single())
-        assertSame(shownCat, image.drawable)
+        assertEquals(overlay, overlays().single())
+        assertSame(original, image.drawable)
     }
 
     @Test
@@ -204,7 +184,7 @@ class UsageMonitorServiceTest {
         assertTrue(overlays().isEmpty())
 
         openWindow(TARGET_APP)
-        assertCatAfter(9_000)
+        assertBreakAfter(9_000)
     }
 
     @Test
@@ -216,7 +196,7 @@ class UsageMonitorServiceTest {
         assertTrue(overlays().isEmpty())
 
         openWindow(TARGET_APP)
-        assertCatAfter(9_000)
+        assertBreakAfter(9_000)
     }
 
     @Test
@@ -228,11 +208,11 @@ class UsageMonitorServiceTest {
         assertTrue(overlays().isEmpty())
 
         openWindow(OTHER_APP)
-        assertCatAfter(600_000)
+        assertBreakAfter(600_000)
 
         openWindow(TARGET_APP)
         assertTrue(overlays().isEmpty())
-        assertCatAfter(60_000)
+        assertBreakAfter(60_000)
     }
 
     @Test
@@ -257,7 +237,7 @@ class UsageMonitorServiceTest {
     }
 
     @Test
-    fun `revoking overlay access prevents the cat from appearing`() {
+    fun `revoking overlay access prevents the overlay from appearing`() {
         openWindow(TARGET_APP)
         advance(20_000)
 
@@ -276,7 +256,7 @@ class UsageMonitorServiceTest {
         advance(1_000)
         keyguard.setKeyguardLocked(false)
         openWindow(TARGET_APP)
-        assertCatAfter(5_000)
+        assertBreakAfter(5_000)
     }
 
     @Test
@@ -285,7 +265,7 @@ class UsageMonitorServiceTest {
         openWindow(TARGET_APP)
         advance(2_000)
         service.sendBroadcast(Intent(Intent.ACTION_USER_PRESENT))
-        assertCatAfter(3_000)
+        assertBreakAfter(3_000)
     }
 
     @Test
@@ -302,7 +282,7 @@ class UsageMonitorServiceTest {
         controller.startCommand(0, 2)
         advance(0)
         openWindow(TARGET_APP)
-        assertCatAfter(5_000)
+        assertBreakAfter(5_000)
     }
 
     @Test
@@ -311,7 +291,7 @@ class UsageMonitorServiceTest {
         openWindow(TARGET_APP)
         advance(2_000)
         controller.startCommand(0, 2)
-        assertCatAfter(3_000)
+        assertBreakAfter(3_000)
     }
 
     @Test
@@ -325,7 +305,7 @@ class UsageMonitorServiceTest {
         controller.startCommand(0, 2)
         keyguard.setKeyguardLocked(false)
         openWindow(TARGET_APP)
-        assertCatAfter(5_000)
+        assertBreakAfter(5_000)
     }
 
     @Test
@@ -394,14 +374,14 @@ class UsageMonitorServiceTest {
         advance(70_000)
         assertTrue(overlays().isEmpty())
         openWindow(TARGET_APP)
-        assertCatAfter(60_000)
+        assertBreakAfter(60_000)
     }
 
     @Test
     @Config(shadows = [FlakyUsageStats::class])
-    fun `unavailable history hides the cat without ending its break`() {
+    fun `unavailable history hides the overlay without ending its break`() {
         openWindow(TARGET_APP)
-        assertCatAfter(60_000)
+        assertBreakAfter(60_000)
         FlakyUsageStats.failNext = true
         openWindow(OTHER_APP)
         assertTrue(overlays().isEmpty())
@@ -416,8 +396,8 @@ class UsageMonitorServiceTest {
         preferences.setLimit(TARGET_APP.packageName, 300)
         registerHome()
         openWindow(TARGET_APP)
-        assertCatAfter(300_000)
-        val button = overlays().single().findViewById<Button>(R.id.move_cat_button)
+        assertBreakAfter(300_000)
+        val button = overlays().single().findViewById<Button>(R.id.end_break_button)
         // Start between polls so confirmation and the next poll have distinct timestamps.
         advance(250)
         touch(button, SystemClock.uptimeMillis(), MotionEvent.ACTION_DOWN)
@@ -462,7 +442,7 @@ class UsageMonitorServiceTest {
         advance(500)
         keyguard.setKeyguardLocked(false)
         openWindow(TARGET_APP)
-        assertCatAfter(5_000)
+        assertBreakAfter(5_000)
     }
 
     @Test
@@ -477,13 +457,13 @@ class UsageMonitorServiceTest {
         power.turnScreenOn(true)
         advance(0)
         openWindow(TARGET_APP)
-        assertCatAfter(60_000)
+        assertBreakAfter(60_000)
     }
 
     @Test
-    fun `the cat leaves after five minutes and the timer starts over`() {
+    fun `the overlay leaves after five minutes and the timer starts over`() {
         openWindow(TARGET_APP)
-        assertCatAfter(60_000)
+        assertBreakAfter(60_000)
         assertEquals("あと 5:00", breakCountdown())
 
         advance(299_500)
@@ -503,7 +483,7 @@ class UsageMonitorServiceTest {
         registerHome()
         preferences.setLimit(OTHER_APP.packageName, 60)
         openWindow(TARGET_APP)
-        assertCatAfter(60_000)
+        assertBreakAfter(60_000)
 
         openWindow(HOME_APP)
         advance(8_000)
@@ -518,7 +498,7 @@ class UsageMonitorServiceTest {
     @Test
     fun `a break continues while the screen is off and can expire before wake`() {
         openWindow(TARGET_APP)
-        assertCatAfter(60_000)
+        assertBreakAfter(60_000)
         val power = shadowOf(service.getSystemService(PowerManager::class.java))
         power.turnScreenOn(false)
         advance(30_000)
@@ -534,7 +514,7 @@ class UsageMonitorServiceTest {
         power.turnScreenOn(true)
         advance(0)
         openWindow(TARGET_APP)
-        assertCatAfter(60_000)
+        assertBreakAfter(60_000)
     }
 
     @Test
@@ -552,7 +532,7 @@ class UsageMonitorServiceTest {
     fun `an existing 30 second limit still works`() {
         preferences.setLimit(TARGET_APP.packageName, 30)
         openWindow(TARGET_APP)
-        assertCatAfter(30_000)
+        assertBreakAfter(30_000)
     }
 
     @Test
@@ -618,7 +598,7 @@ class UsageMonitorServiceTest {
     }
 
     @Test
-    fun `a 3 second limit persists and shows the cat on the next poll`() {
+    fun `a 3 second limit persists and shows the overlay on the next poll`() {
         val settings = Robolectric.buildActivity(OfflineSettingsActivity::class.java).setup()
         try {
             val activity = settings.get()
@@ -632,7 +612,7 @@ class UsageMonitorServiceTest {
         }
 
         openWindow(TARGET_APP)
-        assertCatAfter(3_000)
+        assertBreakAfter(3_000)
     }
 
     @Test
@@ -644,7 +624,7 @@ class UsageMonitorServiceTest {
             .apply()
         PausePreferences(service)
         openWindow(TARGET_APP)
-        assertCatAfter(120_000)
+        assertBreakAfter(120_000)
     }
 
     @Test
@@ -720,7 +700,7 @@ class UsageMonitorServiceTest {
         advance(65_000)
         assertTrue(overlays().isEmpty())
         openWindow(OTHER_APP)
-        assertCatAfter(60_000)
+        assertBreakAfter(60_000)
     }
 
     @Test
@@ -811,7 +791,7 @@ class UsageMonitorServiceTest {
         openWindow(TARGET_APP)
         advance(20_000)
         preferences.breakDuration = BreakDuration.THREE
-        assertCatAfter(40_000)
+        assertBreakAfter(40_000)
         assertEquals("あと 3:00", breakCountdown())
         preferences.breakDuration = BreakDuration.TEN
         advance(178_000)
@@ -828,32 +808,15 @@ class UsageMonitorServiceTest {
     }
 
     @Test
-    fun `cat switch defaults off and remembers the choice across settings visits`() {
-        for (expected in listOf(false, true)) {
-            val settings = Robolectric.buildActivity(OfflineSettingsActivity::class.java).setup()
-            try {
-                val cats = settings.get().findViewById<Switch>(R.id.cat_mode_switch)
-                assertEquals(expected, cats.isChecked)
-                cats.performClick()
-                assertEquals(expected, PausePreferences(service).landscapeMode)
-            } finally {
-                settings.pause().stop().destroy()
-            }
-        }
-    }
-
-    @Test
-    fun `landscape mode keeps one photo during a break and can return to cats`() {
-        assertTrue(preferences.landscapeMode)
+    fun `legacy display choice does not prevent a landscape break`() {
+        preferences.storage.edit().putBoolean("landscape_mode", false).apply()
         openWindow(TARGET_APP)
         advance(60_000)
         val view = overlays().single()
         val photo = view.findViewById<ImageView>(R.id.break_landscape)
-        val stage = view.findViewById<View>(R.id.cat_stage)
         val timer = view.findViewById<TextView>(R.id.break_countdown)
         assertTrue(timer.shadowRadius > 0f)
-        val button = view.findViewById<Button>(R.id.move_cat_button)
-        assertEquals(View.GONE, stage.visibility)
+        val button = view.findViewById<Button>(R.id.end_break_button)
         assertEquals(View.VISIBLE, photo.visibility)
         assertEquals(service.getString(R.string.end_break), button.text.toString())
         assertEquals(View.VISIBLE, button.visibility)
@@ -865,22 +828,14 @@ class UsageMonitorServiceTest {
         assertEquals(View.GONE, button.visibility)
         preferences.focusMode = false
         assertEquals(View.VISIBLE, button.visibility)
-        preferences.landscapeMode = false
-        advance(2_000)
-        assertSame(view, overlays().single())
-        assertEquals(View.VISIBLE, stage.visibility)
-        assertEquals(0f, timer.shadowRadius, 0f)
-        assertEquals(View.GONE, photo.visibility)
-        assertEquals(service.getString(R.string.move_cat), button.text.toString())
     }
 
     @Test
     fun `focus mode prevents dismissal while the countdown continues`() {
-        preferences.landscapeMode = false
         preferences.focusMode = true
         openWindow(TARGET_APP)
         advance(60_000)
-        val button = overlays().single().findViewById<Button>(R.id.move_cat_button)
+        val button = overlays().single().findViewById<Button>(R.id.end_break_button)
         assertFalse(button.isEnabled)
         assertEquals(View.GONE, button.visibility)
         val beforeHold = breakCountdown()
@@ -904,20 +859,19 @@ class UsageMonitorServiceTest {
     }
 
     @Test
-    fun `releasing the button before ten seconds keeps the cat in place`() {
-        preferences.landscapeMode = false
+    fun `releasing the button before ten seconds keeps the overlay in place`() {
         openWindow(TARGET_APP)
         advance(60_000)
 
-        val button = overlays().single().findViewById<Button>(R.id.move_cat_button)
-        assertEquals("退いてもらう", button.text.toString())
+        val button = overlays().single().findViewById<Button>(R.id.end_break_button)
+        assertEquals("休憩を終了", button.text.toString())
         assertFalse(button.isClickable)
         assertFalse(button.performClick())
         val pressedAt = SystemClock.uptimeMillis()
         touch(button, pressedAt, MotionEvent.ACTION_DOWN)
         advance(5_000)
         assertTrue(button.background.level in 4_900..5_000)
-        assertEquals("退いてもらう", button.text.toString())
+        assertEquals("休憩を終了", button.text.toString())
         advance(4_999)
         assertTrue(button.background.level > 9_900)
         touch(button, pressedAt, MotionEvent.ACTION_UP)
@@ -931,9 +885,9 @@ class UsageMonitorServiceTest {
     fun `holding the overlay button opens the home screen and resets the countdown`() {
         val home = registerHome()
         openWindow(TARGET_APP)
-        assertCatAfter(60_000)
+        assertBreakAfter(60_000)
 
-        val button = overlays().single().findViewById<Button>(R.id.move_cat_button)
+        val button = overlays().single().findViewById<Button>(R.id.end_break_button)
         // Start between polls, as in the continuous usage test.
         advance(250)
         val pressedAt = SystemClock.uptimeMillis()
@@ -949,14 +903,14 @@ class UsageMonitorServiceTest {
 
         openWindow(HOME_APP)
         openWindow(TARGET_APP)
-        assertCatAfter(60_000)
+        assertBreakAfter(60_000)
     }
 
     @Test
     fun `moving off the button cancels the hold`() {
         openWindow(TARGET_APP)
         advance(60_000)
-        val button = overlays().single().findViewById<Button>(R.id.move_cat_button)
+        val button = overlays().single().findViewById<Button>(R.id.end_break_button)
         val pressedAt = SystemClock.uptimeMillis()
         touch(button, pressedAt, MotionEvent.ACTION_DOWN)
         advance(4_000)
@@ -971,7 +925,7 @@ class UsageMonitorServiceTest {
     fun `leaving the overlay cancels a hold in progress`() {
         openWindow(TARGET_APP)
         advance(60_000)
-        val button = overlays().single().findViewById<Button>(R.id.move_cat_button)
+        val button = overlays().single().findViewById<Button>(R.id.end_break_button)
         touch(button, SystemClock.uptimeMillis(), MotionEvent.ACTION_DOWN)
         advance(3_000)
         openWindow(OTHER_APP)
@@ -1101,7 +1055,7 @@ class UsageMonitorServiceTest {
         shadowOf(service.getSystemService(UsageStatsManager::class.java)).addEvent(event)
     }
 
-    private fun assertCatAfter(milliseconds: Long) {
+    private fun assertBreakAfter(milliseconds: Long) {
         advance(milliseconds - 1_000)
         assertTrue(overlays().isEmpty())
         advance(1_000)

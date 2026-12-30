@@ -29,7 +29,6 @@
     <string name="remove_target_message">「%1$s」を対象アプリの一覧から削除しますか？設定した上限時間も削除されます。</string>
     <string name="save">保存</string>
     <string name="focus_mode">集中モード</string>
-    <string name="cat_mode">休憩中に猫を表示</string>
     <string name="end_break">休憩を終了</string>
     <string name="monitoring">監視</string>
     <string name="monitoring_active">監視中</string>
@@ -42,7 +41,6 @@
     <string name="open_overlay_settings">他のアプリの上に表示を設定</string>
     <string name="settings_unavailable">設定画面を開けませんでした</string>
     <string name="break_countdown">あと %1$d:%2$02d</string>
-    <string name="move_cat">退いてもらう</string>
     <string name="home_unavailable">端末のホーム操作で戻ってください</string>
     <string name="update_available">%1$s に更新できます</string>
     <string name="update_apply">ダウンロードして更新</string>
