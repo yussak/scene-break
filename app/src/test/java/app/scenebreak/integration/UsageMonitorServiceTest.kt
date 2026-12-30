@@ -673,6 +673,46 @@ class UsageMonitorServiceTest {
     }
 
     @Test
+    fun `normal monitoring and manual off take no status space while missing permissions stay visible`() {
+        val settings = Robolectric.buildActivity(OfflineSettingsActivity::class.java).setup()
+        try {
+            val activity = settings.get()
+            val status = activity.findViewById<TextView>(R.id.monitoring_status)
+            val toggle = activity.findViewById<View>(R.id.monitoring_switch)
+            assertEquals(View.GONE, status.visibility)
+            toggle.performClick()
+            assertFalse(preferences.enabled)
+            assertEquals(View.GONE, status.visibility)
+            ShadowSettings.setCanDrawOverlays(false)
+            toggle.performClick()
+            assertEquals(View.VISIBLE, status.visibility)
+            assertEquals(activity.getString(R.string.monitoring_needs_overlay), status.text.toString())
+        } finally {
+            settings.pause().stop().destroy()
+        }
+    }
+
+    @Test
+    fun `free time notice appears and disappears while settings remain open`() {
+        val now = Instant.ofEpochMilli(SystemClock.uptimeMillis()).atZone(ZoneId.systemDefault()).toLocalTime()
+        val start = now.withSecond(0).withNano(0).plusMinutes(1)
+        val end = start.plusMinutes(1)
+        preferences.freeTime = FreeTime(start, end)
+        val settings = Robolectric.buildActivity(OfflineSettingsActivity::class.java).setup()
+        try {
+            val status = settings.get().findViewById<TextView>(R.id.monitoring_status)
+            assertEquals(View.GONE, status.visibility)
+            advance(60_000)
+            assertEquals(View.VISIBLE, status.visibility)
+            assertEquals("制限を解除中（${end}まで）", status.text.toString())
+            advance(60_000)
+            assertEquals(View.GONE, status.visibility)
+        } finally {
+            settings.pause().stop().destroy()
+        }
+    }
+
+    @Test
     fun `unchecking an app keeps its row and limit and checking it resumes monitoring`() {
         val settings = Robolectric.buildActivity(OfflineSettingsActivity::class.java).setup()
         try {
@@ -681,6 +721,9 @@ class UsageMonitorServiceTest {
             assertTrue(checkbox.isChecked)
             checkbox.performClick()
             assertFalse(checkbox.isChecked)
+            val status = activity.findViewById<TextView>(R.id.monitoring_status)
+            assertEquals(View.VISIBLE, status.visibility)
+            assertEquals(activity.getString(R.string.monitoring_needs_target), status.text.toString())
             assertSame(checkbox, activity.findViewById<View>(R.id.target_checkbox))
             val saved = PausePreferences(service)
             assertEquals(60, saved.limitFor(TARGET_APP.packageName))

@@ -43,7 +43,8 @@ class SceneBreakTest {
             requireObject(target).click()
         }
         requireObject(By.text("$TARGET_LABEL · 3秒"))
-        requireObject(By.text("監視中"))
+        requireObject(By.res(APP, "monitoring_switch").checked(true))
+        assertFalse(device.hasObject(By.res(APP, "monitoring_status")))
     }
 
     @After

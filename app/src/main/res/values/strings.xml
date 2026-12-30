@@ -32,7 +32,7 @@
     <string name="end_break">休憩を終了</string>
     <string name="monitoring">監視</string>
     <string name="monitoring_active">監視中</string>
-    <string name="monitoring_off">監視はオフです</string>
+    <string name="monitoring_free_until">制限を解除中（%1$sまで）</string>
     <string name="monitoring_needs_target">対象アプリを選んでください</string>
     <string name="monitoring_needs_usage">「使用状況へのアクセス」でscene breakを許可してください</string>
     <string name="monitoring_needs_overlay">「他のアプリの上に表示」でscene breakを許可してください</string>

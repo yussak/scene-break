@@ -2,7 +2,6 @@ package app.scenebreak
 
 import android.app.Activity
 import android.app.TimePickerDialog
-import java.time.LocalTime
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -43,6 +42,9 @@ import app.scenebreak.infrastructure.PausePreferences
 import app.scenebreak.infrastructure.defaultHomePackage
 import app.scenebreak.presentation.UpdateCard
 import java.text.Collator
+import java.time.Instant
+import java.time.LocalTime
+import java.time.ZoneId
 import java.util.Locale
 
 open class MainActivity : Activity() {
@@ -50,6 +52,7 @@ open class MainActivity : Activity() {
     private lateinit var preferences: SettingsRepository
     private lateinit var targetList: LinearLayout
     private lateinit var status: TextView
+    private val updateFreeTime = Runnable { showFreeTimeStatus() }
     private lateinit var usageSettings: Button
     private lateinit var overlaySettings: Button
     private lateinit var updateCard: UpdateCard
@@ -130,6 +133,7 @@ open class MainActivity : Activity() {
     }
 
     override fun onPause() {
+        status.removeCallbacks(updateFreeTime)
         updateCard.onPause()
         super.onPause()
     }
@@ -233,26 +237,46 @@ open class MainActivity : Activity() {
         overlaySettings.visibility = if (overlayAllowed) View.GONE else View.VISIBLE
 
         val state = monitoringStatus(preferences.enabled, hasTargets, usageAllowed, overlayAllowed)
-        var message = when (state) {
-            MonitoringStatus.OFF -> R.string.monitoring_off
-            MonitoringStatus.NEEDS_TARGET -> R.string.monitoring_needs_target
-            MonitoringStatus.NEEDS_USAGE_ACCESS -> R.string.monitoring_needs_usage
-            MonitoringStatus.NEEDS_OVERLAY -> R.string.monitoring_needs_overlay
-            MonitoringStatus.ACTIVE -> R.string.monitoring_active
-        }
+        status.removeCallbacks(updateFreeTime)
         val monitor = Intent(this, UsageMonitorService::class.java)
         if (state == MonitoringStatus.ACTIVE) {
             try {
                 startForegroundService(monitor)
             } catch (_: IllegalStateException) {
-                message = R.string.monitoring_start_failed
+                showStatus(getString(R.string.monitoring_start_failed))
+                return
             } catch (_: SecurityException) {
-                message = R.string.monitoring_start_failed
+                showStatus(getString(R.string.monitoring_start_failed))
+                return
             }
-        } else {
-            stopService(monitor)
+            showFreeTimeStatus()
+            return
         }
-        status.setText(message)
+        stopService(monitor)
+        showStatus(when (state) {
+            MonitoringStatus.NEEDS_TARGET -> getString(R.string.monitoring_needs_target)
+            MonitoringStatus.NEEDS_USAGE_ACCESS -> getString(R.string.monitoring_needs_usage)
+            MonitoringStatus.NEEDS_OVERLAY -> getString(R.string.monitoring_needs_overlay)
+            else -> null
+        })
+    }
+
+    private fun showFreeTimeStatus() {
+        val window = preferences.freeTime
+        if (window == null) {
+            showStatus(null)
+            return
+        }
+        val millis = System.currentTimeMillis()
+        val now = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalTime()
+        showStatus(if (now in window) getString(R.string.monitoring_free_until, window.end) else null)
+        // Time pickers use whole minutes. Refresh the label without restarting the service.
+        status.postDelayed(updateFreeTime, 60_000L - millis % 60_000L)
+    }
+
+    private fun showStatus(message: String?) {
+        status.text = message
+        status.visibility = if (message == null) View.GONE else View.VISIBLE
     }
 
     private fun openSettings(intent: Intent) {
