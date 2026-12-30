@@ -26,16 +26,19 @@ jobs:
           set -euo pipefail
           # The initial GitHub Release uses versionCode 4.
           code=$((4 + GITHUB_RUN_NUMBER))
-          name="0.1.$((code - 1))"
           tag="apk-$code"
 
-          tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
-            --jq '.[] | select(.draft == false) | .tag_name')
-          highest=$(printf '%s\n' "$tags" | sed -nE 's/^apk-([1-9][0-9]*)$/\1/p' | sort -n | tail -n 1)
+          releases=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select(.draft == false) | [.tag_name, .name] | @tsv')
+          highest=$(printf '%s\n' "$releases" | cut -f1 | sed -nE 's/^apk-([1-9][0-9]*)$/\1/p' | sort -n | tail -n 1)
           if (( code <= ${highest:-0} )); then
             echo "APK version $code has already been published or superseded."
             exit 0
           fi
+
+          # Failed builds should not consume a public patch number.
+          patch=$(printf '%s\n' "$releases" | cut -f2 | sed -nE 's/^scene break 0\.2\.([0-9]+)$/\1/p' | sort -n | tail -n 1)
+          name="0.2.$(( ${patch:--1} + 1 ))"
 
           {
             echo "publish=true"
@@ -75,16 +78,16 @@ jobs:
         if: steps.version.outputs.publish == 'true'
         env:
           KEYSTORE_BASE64: ${{ secrets.APK_KEYSTORE_BASE64 }}
-          CAT_BREAK_KEYSTORE_PASSWORD: ${{ secrets.APK_KEYSTORE_PASSWORD }}
-          CAT_BREAK_KEY_ALIAS: ${{ secrets.APK_KEY_ALIAS }}
-          CAT_BREAK_KEY_PASSWORD: ${{ secrets.APK_KEY_PASSWORD }}
+          SCENE_BREAK_KEYSTORE_PASSWORD: ${{ secrets.APK_KEYSTORE_PASSWORD }}
+          SCENE_BREAK_KEY_ALIAS: ${{ secrets.APK_KEY_ALIAS }}
+          SCENE_BREAK_KEY_PASSWORD: ${{ secrets.APK_KEY_PASSWORD }}
           VERSION_CODE: ${{ steps.version.outputs.code }}
           VERSION_NAME: ${{ steps.version.outputs.name }}
           # Public fingerprint of the key used for the original APKs.
           EXPECTED_SIGNER: 65dc504a8cbdc031ddec608eccf7dcfece77631fea4097bf00d42be66caf3002
         run: |
           set -euo pipefail
-          for name in KEYSTORE_BASE64 CAT_BREAK_KEYSTORE_PASSWORD CAT_BREAK_KEY_ALIAS CAT_BREAK_KEY_PASSWORD; do
+          for name in KEYSTORE_BASE64 SCENE_BREAK_KEYSTORE_PASSWORD SCENE_BREAK_KEY_ALIAS SCENE_BREAK_KEY_PASSWORD; do
             if [[ -z "${!name}" ]]; then
               echo "::error::Register the four APK signing secrets described in docs/apk-signing.md."
               exit 1
@@ -92,14 +95,14 @@ jobs:
           done
 
           umask 077
-          CAT_BREAK_KEYSTORE=$(mktemp "$RUNNER_TEMP/scene-break-signing.XXXXXX")
-          export CAT_BREAK_KEYSTORE
-          trap 'rm -f -- "$CAT_BREAK_KEYSTORE"' EXIT
-          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$CAT_BREAK_KEYSTORE"
+          SCENE_BREAK_KEYSTORE=$(mktemp "$RUNNER_TEMP/scene-break-signing.XXXXXX")
+          export SCENE_BREAK_KEYSTORE
+          trap 'rm -f -- "$SCENE_BREAK_KEYSTORE"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$SCENE_BREAK_KEYSTORE"
           unset KEYSTORE_BASE64
 
           ./gradlew --no-daemon :app:assembleRelease \
-            "-PcatBreakVersionCode=$VERSION_CODE" "-PcatBreakVersionName=$VERSION_NAME"
+            "-PsceneBreakVersionCode=$VERSION_CODE" "-PsceneBreakVersionName=$VERSION_NAME"
 
           apk=app/build/outputs/apk/release/app-release.apk
           tools="$ANDROID_HOME/build-tools/35.0.0"
@@ -110,7 +113,7 @@ jobs:
             exit 1
           fi
           badging=$("$tools/aapt" dump badging "$apk")
-          if [[ "$badging" != *"package: name='app.catpause' versionCode='$VERSION_CODE' versionName='$VERSION_NAME'"* ]]; then
+          if [[ "$badging" != *"package: name='app.scenebreak' versionCode='$VERSION_CODE' versionName='$VERSION_NAME'"* ]]; then
             echo "::error::Unexpected APK application ID or version."
             exit 1
           fi
@@ -125,17 +128,16 @@ jobs:
         run: |
           set -euo pipefail
           apk="$RUNNER_TEMP/scene-break.apk"
-          # Earlier versions require the exact legacy asset name and URL.
-          legacy="$RUNNER_TEMP/cat-break.apk"
-          cp "$apk" "$legacy"
           notes="$RUNNER_TEMP/scene-break-release-notes.md"
-          printf 'scene-break.apk を端末で開き、インストールまたは更新してください。0.1.75以前からの更新には、scene-break.apk を手動で上書きインストールしてください。アンインストールは不要です。\n\nコミット `%s`\n' "$GITHUB_SHA" > "$notes"
+          printf '%s\n\nコミット `%s`\n' \
+            '0.1.x からは別アプリとしてインストールします。旧版で設定を控えて監視をオフにし、scene-break.apk を手動で開いてください。権限と設定は引き継がれません。新版の動作確認後に旧版を削除できます。0.2.0 以降の同じアプリIDからは上書き更新できます。' \
+            "$GITHUB_SHA" > "$notes"
 
           existing=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft' 2>/dev/null || true)
           if [[ "$existing" == true ]]; then
-            gh release upload "$RELEASE_TAG" "$apk" "$legacy" --repo "$GITHUB_REPOSITORY" --clobber
+            gh release upload "$RELEASE_TAG" "$apk" --repo "$GITHUB_REPOSITORY" --clobber
             gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
           elif [[ "$existing" != false ]]; then
-            gh release create "$RELEASE_TAG" "$apk" "$legacy" --repo "$GITHUB_REPOSITORY" \
+            gh release create "$RELEASE_TAG" "$apk" --repo "$GITHUB_REPOSITORY" \
               --target "$GITHUB_SHA" --title "scene break $VERSION_NAME" --notes-file "$notes" --latest
           fi
