@@ -3,27 +3,27 @@ plugins {
     id("org.jetbrains.kotlin.android") version "2.2.21"
 }
 
-val releaseKeystore = providers.environmentVariable("CAT_BREAK_KEYSTORE").orNull
+val releaseKeystore = providers.environmentVariable("SCENE_BREAK_KEYSTORE").orNull
 
 android {
-    namespace = "app.catpause"
+    namespace = "app.scenebreak"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "app.catpause"
+        applicationId = "app.scenebreak"
         minSdk = 29
         targetSdk = 36
-        versionCode = providers.gradleProperty("catBreakVersionCode").map { it.toInt() }.getOrElse(3)
-        versionName = providers.gradleProperty("catBreakVersionName").getOrElse("0.1.2")
+        versionCode = providers.gradleProperty("sceneBreakVersionCode").map { it.toInt() }.getOrElse(83)
+        versionName = providers.gradleProperty("sceneBreakVersionName").getOrElse("0.2.0")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     if (releaseKeystore != null) {
         val distributionSigning = signingConfigs.create("distribution") {
             storeFile = file(releaseKeystore)
-            storePassword = providers.environmentVariable("CAT_BREAK_KEYSTORE_PASSWORD").get()
-            keyAlias = providers.environmentVariable("CAT_BREAK_KEY_ALIAS").get()
-            keyPassword = providers.environmentVariable("CAT_BREAK_KEY_PASSWORD").get()
+            storePassword = providers.environmentVariable("SCENE_BREAK_KEYSTORE_PASSWORD").get()
+            keyAlias = providers.environmentVariable("SCENE_BREAK_KEY_ALIAS").get()
+            keyPassword = providers.environmentVariable("SCENE_BREAK_KEY_PASSWORD").get()
         }
         buildTypes.named("release") {
             signingConfig = distributionSigning

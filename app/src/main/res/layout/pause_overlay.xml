@@ -39,7 +39,7 @@
                 android:textSize="26sp"
                 tools:text="あと 5:00" />
 
-            <app.catpause.HoldButton
+            <app.scenebreak.HoldButton
                 android:id="@+id/end_break_button"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
