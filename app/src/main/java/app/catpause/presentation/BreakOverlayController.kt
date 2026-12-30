@@ -23,7 +23,6 @@ import android.widget.Toast
 import app.catpause.HoldButton
 import app.catpause.R
 import app.catpause.application.BreakOverlay
-import app.catpause.domain.MonitorStateMachine
 
 internal class BreakOverlayController(
     private val context: Context,
@@ -55,9 +54,9 @@ internal class BreakOverlayController(
             .createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null)
     }
 
-    override fun show(remainingMillis: Long, endsAt: Long, onConfirmed: () -> Unit) {
+    override fun show(remainingMillis: Long, endsAt: Long, durationMillis: Long, onConfirmed: () -> Unit) {
         overlay?.let { view ->
-            updateBreak(view, remainingMillis, endsAt)
+            updateBreak(view, remainingMillis, endsAt, durationMillis)
             return
         }
         val theme = ContextThemeWrapper(overlayContext, R.style.Theme_CatPause)
@@ -99,7 +98,7 @@ internal class BreakOverlayController(
         try {
             windows.addView(view, params)
             overlay = view
-            updateBreak(view, remainingMillis, endsAt)
+            updateBreak(view, remainingMillis, endsAt, durationMillis)
         } catch (error: WindowManager.BadTokenException) {
             Log.w(TAG, "Unable to show the break overlay", error)
         } catch (error: WindowManager.InvalidDisplayException) {
@@ -109,7 +108,7 @@ internal class BreakOverlayController(
         }
     }
 
-    private fun updateBreak(view: View, remainingMillis: Long, endsAt: Long) {
+    private fun updateBreak(view: View, remainingMillis: Long, endsAt: Long, durationMillis: Long) {
         val photo = view.findViewById<ImageView>(R.id.break_landscape)
         val countdown = view.findViewById<TextView>(R.id.break_countdown)
         if (landscapeMode != (photo.visibility == View.VISIBLE)) {
@@ -135,21 +134,20 @@ internal class BreakOverlayController(
         }
         if (landscapeMode) {
             if (photo.tag != endsAt) {
-                photo.setImageResource(landscapes.drawable(endsAt))
+                photo.setImageResource(landscapes.drawable(endsAt, endsAt - remainingMillis))
                 photo.tag = endsAt
             }
         } else {
-            updateCat(view, remainingMillis, endsAt)
+            updateCat(view, durationMillis - remainingMillis, endsAt)
         }
         val seconds = (remainingMillis + 999L) / 1_000L
         countdown.text =
             context.getString(R.string.break_countdown, seconds / 60L, seconds % 60L)
     }
 
-    private fun updateCat(view: View, remainingMillis: Long, endsAt: Long) {
+    private fun updateCat(view: View, elapsed: Long, endsAt: Long) {
         val image = view.findViewById<ImageView>(R.id.break_cat)
         val motion = ValueAnimator.areAnimatorsEnabled()
-        val elapsed = MonitorStateMachine.BREAK_MILLIS - remainingMillis
         val resource = scenes.drawable(endsAt, elapsed, motion)
         if (image.tag != resource) {
             clearFade(view)

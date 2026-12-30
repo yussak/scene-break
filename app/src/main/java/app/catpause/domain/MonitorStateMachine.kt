@@ -10,7 +10,7 @@ internal sealed interface MonitorEvent {
 internal sealed interface BreakDisplay {
     data object Hidden : BreakDisplay
     data object Unchanged : BreakDisplay
-    data class Visible(val remainingMillis: Long) : BreakDisplay
+    data class Visible(val remainingMillis: Long, val durationMillis: Long) : BreakDisplay
 }
 
 internal class MonitorStateMachine {
@@ -87,7 +87,8 @@ internal class MonitorStateMachine {
     // Usage events arrive late. Measure usage at the observation time, but give the
     // user the full break starting when the overlay is actually requested.
     fun tick(
-        observedAt: Long, now: Long, limits: Map<String, Int>, excluded: Boolean = false
+        observedAt: Long, now: Long, limits: Map<String, Int>, excluded: Boolean = false,
+        duration: BreakDuration = BreakDuration.FIVE
     ): BreakDisplay {
         confirmSwitch(observedAt)
         val session = sessions[target] ?: return BreakDisplay.Hidden
@@ -100,16 +101,16 @@ internal class MonitorStateMachine {
             is Visit.Active -> {
                 if (excluded) {
                     session.pause(observedAt)
-                    return if (remaining > 0) BreakDisplay.Visible(remaining) else BreakDisplay.Hidden
+                    return if (remaining > 0) BreakDisplay.Visible(remaining, session.breakDurationMillis) else BreakDisplay.Hidden
                 }
                 // After dismissal, start fresh even if Android never reports Home.
                 session.enter(now)
                 val limit = limits[current.app] ?: return BreakDisplay.Hidden
                 when {
-                    remaining > 0 -> BreakDisplay.Visible(remaining)
+                    remaining > 0 -> BreakDisplay.Visible(remaining, session.breakDurationMillis)
                     session.remaining(observedAt, limit * 1_000L) == 0L -> {
-                        session.startBreak(now, BREAK_MILLIS)
-                        BreakDisplay.Visible(BREAK_MILLIS)
+                        session.startBreak(now, duration.millis)
+                        BreakDisplay.Visible(duration.millis, duration.millis)
                     }
                     else -> BreakDisplay.Hidden
                 }
@@ -127,7 +128,6 @@ internal class MonitorStateMachine {
     }
 
     companion object {
-        const val BREAK_MILLIS = 5 * 60_000L
         private const val GRACE_MILLIS = 1_000L
     }
 }

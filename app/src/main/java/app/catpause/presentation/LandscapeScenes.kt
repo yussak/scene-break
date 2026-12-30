@@ -1,7 +1,6 @@
 package app.catpause.presentation
 
 import app.catpause.R
-import app.catpause.domain.MonitorStateMachine
 
 internal class LandscapeScenes {
     private val photos = mutableListOf(
@@ -14,9 +13,9 @@ internal class LandscapeScenes {
     private val active = mutableMapOf<Long, Int>()
 
     // Breaks for different monitored apps can overlap.
-    fun drawable(endsAt: Long): Int {
+    fun drawable(endsAt: Long, now: Long): Int {
         active[endsAt]?.let { return it }
-        active.keys.removeAll { it <= endsAt - MonitorStateMachine.BREAK_MILLIS }
+        active.keys.removeAll { it <= now }
         if (index == photos.size) {
             photos.shuffle()
             if (photos.first() == previous) {

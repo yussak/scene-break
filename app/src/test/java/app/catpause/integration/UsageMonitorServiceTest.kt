@@ -24,6 +24,7 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.ListView
+import android.widget.RadioButton
 import android.widget.Switch
 import android.widget.TextView
 import app.catpause.MainActivity
@@ -33,6 +34,7 @@ import app.catpause.application.AppRelease
 import app.catpause.application.AppUpdateSource
 import app.catpause.infrastructure.PausePreferences
 import app.catpause.infrastructure.playingYouTubeTitle
+import app.catpause.domain.BreakDuration
 import app.catpause.domain.FreeTime
 import java.time.Instant
 import java.time.ZoneId
@@ -783,6 +785,41 @@ class UsageMonitorServiceTest {
         } finally {
             settings.pause().stop().destroy()
         }
+    }
+
+    @Test
+    fun `break buttons default to five minutes and persist immediately`() {
+        for ((selected, next) in listOf(
+            R.id.break_five to R.id.break_three,
+            R.id.break_three to R.id.break_ten,
+            R.id.break_ten to R.id.break_five
+        )) {
+            val settings = Robolectric.buildActivity(OfflineSettingsActivity::class.java).setup()
+            try {
+                assertTrue(settings.get().findViewById<RadioButton>(selected).isChecked)
+                settings.get().findViewById<RadioButton>(next).performClick()
+                assertFalse(settings.get().findViewById<RadioButton>(selected).isChecked)
+            } finally {
+                settings.pause().stop().destroy()
+            }
+        }
+        assertEquals(BreakDuration.FIVE, PausePreferences(service).breakDuration)
+    }
+
+    @Test
+    fun `duration changes preserve accrued usage and apply only to the next break`() {
+        openWindow(TARGET_APP)
+        advance(20_000)
+        preferences.breakDuration = BreakDuration.THREE
+        assertCatAfter(40_000)
+        assertEquals("あと 3:00", breakCountdown())
+        preferences.breakDuration = BreakDuration.TEN
+        advance(179_000)
+        assertEquals("あと 0:01", breakCountdown())
+        advance(2_000)
+        assertTrue(overlays().isEmpty())
+        advance(60_000)
+        assertEquals("あと 10:00", breakCountdown())
     }
 
     @Test

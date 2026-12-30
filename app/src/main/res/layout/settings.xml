@@ -98,6 +98,35 @@
                 android:textColor="@color/muted"
                 android:textSize="14sp" />
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:labelFor="@id/break_duration"
+                android:text="@string/break_duration"
+                android:textSize="17sp" />
+
+            <RadioGroup
+                android:id="@+id/break_duration"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginVertical="8dp"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/break_three"
+                    style="@style/BreakChoice" />
+
+                <RadioButton
+                    android:id="@+id/break_five"
+                    style="@style/BreakChoice"
+                    android:layout_marginHorizontal="6dp" />
+
+                <RadioButton
+                    android:id="@+id/break_ten"
+                    style="@style/BreakChoice" />
+            </RadioGroup>
+
             <Switch
                 android:id="@+id/focus_mode_switch"
                 android:layout_width="match_parent"
