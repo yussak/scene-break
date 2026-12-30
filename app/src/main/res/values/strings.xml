@@ -59,5 +59,6 @@
     <string name="focus_all">すべての監視アプリ</string>
     <string name="focus_selected">指定したアプリのみ</string>
     <string name="focus_empty">対象が未選択のため、すべて通常モードです。</string>
-    <string name="focus_app_description">%1$s に集中モードを適用</string>
+    <string name="focus_picker_title">集中モードの対象アプリ</string>
+    <string name="focus_picker_count">対象アプリを選択（%1$d/%2$d）</string>
 </resources>

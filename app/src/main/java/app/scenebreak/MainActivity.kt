@@ -203,8 +203,33 @@ open class MainActivity : Activity() {
             if (preferences.focusMode) View.VISIBLE else View.GONE
         findViewById<View>(R.id.focus_apps).visibility =
             if (preferences.focusSelectedOnly) View.VISIBLE else View.GONE
+        val total = preferences.appLimits.size
+        val count = preferences.focusApps.size
+        findViewById<Button>(R.id.focus_picker).apply {
+            text = getString(R.string.focus_picker_count, count, total)
+            isEnabled = total > 0
+        }
         findViewById<View>(R.id.focus_empty).visibility =
-            if (preferences.focusApps.isEmpty()) View.VISIBLE else View.GONE
+            if (count == 0) View.VISIBLE else View.GONE
+    }
+
+    private fun chooseFocusApps(apps: List<String>, names: Map<String, String?>) {
+        val selected = preferences.focusApps
+        val labels = apps.map { names[it] ?: it }.toTypedArray()
+        val picker = AlertDialog.Builder(this)
+            .setTitle(R.string.focus_picker_title)
+            .setMultiChoiceItems(labels, null, null)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.save) { dialog, _ ->
+                val list = (dialog as AlertDialog).listView
+                preferences.focusApps = apps.filterIndexed { index, _ -> list.isItemChecked(index) }.toSet()
+                showFocusOptions()
+            }
+            .show()
+        // Include selections below the fold even if the user saves without scrolling.
+        apps.forEachIndexed { index, app ->
+            if (app in selected) picker.listView.setItemChecked(index, true)
+        }
     }
 
     private fun refresh() {
@@ -223,22 +248,12 @@ open class MainActivity : Activity() {
         }
 
         showFocusOptions()
-        val choices = findViewById<LinearLayout>(R.id.focus_choices)
-        choices.removeAllViews()
+        findViewById<Button>(R.id.focus_picker).setOnClickListener {
+            chooseFocusApps(sortedApps, appNames)
+        }
         targetList.removeAllViews()
         for (app in sortedApps) {
             val label = appNames[app] ?: app
-            choices.addView(CheckBox(this).apply {
-                text = label
-                contentDescription = getString(R.string.focus_app_description, label)
-                minHeight = (48 * resources.displayMetrics.density).toInt()
-                isChecked = app in preferences.focusApps
-                setOnCheckedChangeListener { _, checked ->
-                    val selected = preferences.focusApps
-                    preferences.focusApps = if (checked) selected + app else selected - app
-                    showFocusOptions()
-                }
-            })
             val seconds = limits.getValue(app)
             val duration = if (seconds < 60) {
                 getString(R.string.seconds, seconds)

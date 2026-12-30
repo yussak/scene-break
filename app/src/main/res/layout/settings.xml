@@ -170,17 +170,17 @@
                     android:layout_marginStart="24dp"
                     android:orientation="vertical">
 
+                    <Button
+                        android:id="@+id/focus_picker"
+                        style="@style/SettingsButton"
+                        android:paddingStart="0dp"
+                        android:paddingEnd="0dp" />
+
                     <TextView
                         android:id="@+id/focus_empty"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/focus_empty" />
-
-                    <LinearLayout
-                        android:id="@+id/focus_choices"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical" />
                 </LinearLayout>
             </LinearLayout>
 
