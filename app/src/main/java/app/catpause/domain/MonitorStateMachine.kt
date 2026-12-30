@@ -10,7 +10,7 @@ internal sealed interface MonitorEvent {
 internal sealed interface BreakDisplay {
     data object Hidden : BreakDisplay
     data object Unchanged : BreakDisplay
-    data class Visible(val remainingMillis: Long, val durationMillis: Long) : BreakDisplay
+    data class Visible(val remainingMillis: Long) : BreakDisplay
 }
 
 internal class MonitorStateMachine {
@@ -101,16 +101,16 @@ internal class MonitorStateMachine {
             is Visit.Active -> {
                 if (excluded) {
                     session.pause(observedAt)
-                    return if (remaining > 0) BreakDisplay.Visible(remaining, session.breakDurationMillis) else BreakDisplay.Hidden
+                    return if (remaining > 0) BreakDisplay.Visible(remaining) else BreakDisplay.Hidden
                 }
                 // After dismissal, start fresh even if Android never reports Home.
                 session.enter(now)
                 val limit = limits[current.app] ?: return BreakDisplay.Hidden
                 when {
-                    remaining > 0 -> BreakDisplay.Visible(remaining, session.breakDurationMillis)
+                    remaining > 0 -> BreakDisplay.Visible(remaining)
                     session.remaining(observedAt, limit * 1_000L) == 0L -> {
                         session.startBreak(now, duration.millis)
-                        BreakDisplay.Visible(duration.millis, duration.millis)
+                        BreakDisplay.Visible(duration.millis)
                     }
                     else -> BreakDisplay.Hidden
                 }

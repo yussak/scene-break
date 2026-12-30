@@ -23,8 +23,8 @@ class YouTubeTest {
         assertEquals(BreakDisplay.Hidden, tick(100000, true))
         assertEquals(BreakDisplay.Hidden, tick(101000, false))
         assertEquals(BreakDisplay.Hidden, tick(101999, false))
-        assertEquals(BreakDisplay.Visible(300000, 300000), tick(102000, false))
-        assertEquals(BreakDisplay.Visible(299000, 300000), tick(103000, true))
+        assertEquals(BreakDisplay.Visible(300000), tick(102000, false))
+        assertEquals(BreakDisplay.Visible(299000), tick(103000, true))
         assertEquals(BreakDisplay.Hidden, tick(403000, true))
         assertEquals(BreakDisplay.Hidden, tick(404000, false))
     }

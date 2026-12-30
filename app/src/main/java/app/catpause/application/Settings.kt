@@ -10,7 +10,6 @@ internal interface SettingsRepository {
     var freeTime: FreeTime?
     var enabled: Boolean
     var focusMode: Boolean
-    var landscapeMode: Boolean
     val appLimits: Map<String, Int>
     fun limitFor(packageName: String): Int?
     fun setLimit(packageName: String, seconds: Int)

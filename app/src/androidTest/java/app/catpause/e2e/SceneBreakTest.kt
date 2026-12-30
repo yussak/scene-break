@@ -16,7 +16,7 @@ import org.junit.Test
 
 class SceneBreakTest {
     private val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
-    private val catButton = By.res(APP, "move_cat_button")
+    private val endButton = By.res(APP, "end_break_button")
 
     @Before
     fun configureDebugLimit() {
@@ -76,27 +76,27 @@ class SceneBreakTest {
     }
 
     @Test
-    @JvmName("catAppearsAtTheLimitAndTheFullHoldReturnsToHome")
-    fun `the cat appears at the limit and a full hold returns to the home screen`() {
+    @JvmName("breakAppearsAtTheLimitAndTheFullHoldReturnsToHome")
+    fun `the overlay appears at the limit and a full hold returns to the home screen`() {
         openTarget(freshTask = true)
         counter(0).click()
         counter(1)
-        assertCatStaysHidden(1_500)
-        requireObject(catButton, 7_000)
+        assertBreakStaysHidden(1_500)
+        requireObject(endButton, 7_000)
         val countdown = By.res(APP, "break_countdown")
         val initialTime = requireObject(countdown).text
         assertTrue(initialTime.matches(Regex("あと [0-5]:[0-5][0-9]")))
 
         holdCat(9_000)
-        requireObject(catButton)
+        requireObject(endButton)
         assertNotEquals(initialTime, requireObject(countdown).text)
         holdCat(10_500)
-        assertTrue("The cat should disappear after the full hold", device.wait(Until.gone(catButton), UI_TIMEOUT))
+        assertTrue("The overlay should disappear after the full hold", device.wait(Until.gone(endButton), UI_TIMEOUT))
         requireObject(By.pkg(device.launcherPackageName))
 
         openTarget()
-        assertCatStaysHidden(1_000)
-        requireObject(catButton, 7_000)
+        assertBreakStaysHidden(1_000)
+        requireObject(endButton, 7_000)
     }
 
     @Test
@@ -104,13 +104,13 @@ class SceneBreakTest {
     fun `returning from the home screen resumes the countdown`() {
         openTarget(freshTask = true)
         counter(0)
-        assertCatStaysHidden(1_500)
+        assertBreakStaysHidden(1_500)
 
         assertTrue(device.pressHome())
         requireObject(By.pkg(device.launcherPackageName))
-        assertCatStaysHidden(6_000)
+        assertBreakStaysHidden(6_000)
         openTarget()
-        requireObject(catButton, 4_000)
+        requireObject(endButton, 4_000)
     }
 
     private fun openTarget(freshTask: Boolean = false) {
@@ -124,12 +124,12 @@ class SceneBreakTest {
         requireObject(By.pkg(TARGET_PACKAGE).text("Test count: $value"))
 
     private fun holdCat(milliseconds: Int) {
-        val center = requireObject(catButton).visibleCenter
+        val center = requireObject(endButton).visibleCenter
         device.executeShellCommand("input swipe ${center.x} ${center.y} ${center.x} ${center.y} $milliseconds")
     }
 
-    private fun assertCatStaysHidden(milliseconds: Long) {
-        assertFalse("The cat appeared too early", device.wait(Until.hasObject(catButton), milliseconds))
+    private fun assertBreakStaysHidden(milliseconds: Long) {
+        assertFalse("The overlay appeared too early", device.wait(Until.hasObject(endButton), milliseconds))
     }
 
     private fun requireObject(selector: BySelector, timeout: Long = UI_TIMEOUT): UiObject2 {

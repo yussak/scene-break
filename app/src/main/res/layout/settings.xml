@@ -135,14 +135,6 @@
                 android:text="@string/focus_mode"
                 android:textSize="17sp" />
 
-            <Switch
-                android:id="@+id/cat_mode_switch"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:text="@string/cat_mode"
-                android:textSize="17sp" />
-
             <Button
                 android:id="@+id/free_time"
                 style="@style/SettingsButton"

@@ -22,7 +22,7 @@ internal class UsageEventReader(context: Context) {
     }
 
     fun read(wallTime: Long, now: Long, emit: (MonitorEvent, Long) -> Unit): Long? {
-        // Allow the system time to record a transition before deciding whether to draw a cat.
+        // Allow the system time to record a transition before deciding whether to show the break.
         val until = wallTime - EVENT_DELAY_MILLIS
         val observedAt = now - EVENT_DELAY_MILLIS
         // A clock adjustment while asleep can invalidate the lock timestamp.
