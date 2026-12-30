@@ -23,6 +23,7 @@ import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ListView
+import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.Switch
 import android.widget.TextView
@@ -33,6 +34,7 @@ import app.catpause.application.SettingsRepository
 import app.catpause.application.monitoringStatus
 import app.catpause.domain.YOUTUBE
 import app.catpause.domain.YouTubeRule
+import app.catpause.domain.BreakDuration
 import app.catpause.domain.FreeTime
 import app.catpause.domain.keywordKey
 import app.catpause.infrastructure.hasPlaybackAccess
@@ -86,6 +88,21 @@ open class MainActivity : Activity() {
             setOnCheckedChangeListener { _, enabled ->
                 preferences.enabled = enabled
                 refresh()
+            }
+        }
+        val durations = mapOf(
+            R.id.break_three to BreakDuration.THREE,
+            R.id.break_five to BreakDuration.FIVE,
+            R.id.break_ten to BreakDuration.TEN
+        )
+        findViewById<RadioGroup>(R.id.break_duration).apply {
+            val saved = preferences.breakDuration
+            durations.forEach { (id, duration) ->
+                findViewById<TextView>(id).text = getString(R.string.break_minutes, duration.minutes)
+                if (duration == saved) check(id)
+            }
+            setOnCheckedChangeListener { _, id ->
+                durations[id]?.let { preferences.breakDuration = it }
             }
         }
         findViewById<Switch>(R.id.focus_mode_switch).apply {

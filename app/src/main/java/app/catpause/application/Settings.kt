@@ -1,10 +1,12 @@
 package app.catpause.application
 
 import app.catpause.domain.YouTubeRule
+import app.catpause.domain.BreakDuration
 import app.catpause.domain.FreeTime
 
 internal interface SettingsRepository {
     var youtubeRule: YouTubeRule
+    var breakDuration: BreakDuration
     var freeTime: FreeTime?
     var enabled: Boolean
     var focusMode: Boolean

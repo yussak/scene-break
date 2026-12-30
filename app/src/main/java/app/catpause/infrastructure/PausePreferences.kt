@@ -4,6 +4,7 @@ import android.content.Context
 import java.time.LocalTime
 import app.catpause.domain.YOUTUBE
 import app.catpause.domain.YouTubeRule
+import app.catpause.domain.BreakDuration
 import app.catpause.domain.FreeTime
 import app.catpause.application.SettingsRepository
 import app.catpause.application.SettingsRepository.Companion.DEBUG_LIMIT_SECONDS
@@ -36,6 +37,15 @@ internal class PausePreferences(context: Context) : SettingsRepository {
             editor.apply()
         }
     }
+
+    override var breakDuration: BreakDuration
+        get() {
+            val minutes = storage.getInt(BREAK_MINUTES, BreakDuration.FIVE.minutes)
+            return BreakDuration.entries.firstOrNull { it.minutes == minutes } ?: BreakDuration.FIVE
+        }
+        set(value) {
+            storage.edit().putInt(BREAK_MINUTES, value.minutes).apply()
+        }
 
     override var freeTime: FreeTime?
         get() {
@@ -108,6 +118,7 @@ internal class PausePreferences(context: Context) : SettingsRepository {
     companion object {
         const val YOUTUBE_ENABLED = "youtube_enabled"
         const val YOUTUBE_WORDS = "youtube_words"
+        const val BREAK_MINUTES = "break_minutes"
         const val FOCUS_MODE = "focus_mode"
         const val LANDSCAPE_MODE = "landscape_mode"
         private const val ENABLED_PREFIX = "app_enabled:"

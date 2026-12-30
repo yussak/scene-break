@@ -40,4 +40,16 @@
         <item name="android:textColor">@color/accent</item>
         <item name="android:textSize">17sp</item>
     </style>
+
+    <style name="BreakChoice">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:button">@null</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/break_choice</item>
+        <item name="android:textColor">@color/break_choice_text</item>
+        <item name="android:textSize">17sp</item>
+    </style>
 </resources>

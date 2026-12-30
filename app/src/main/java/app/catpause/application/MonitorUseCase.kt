@@ -1,11 +1,12 @@
 package app.catpause.application
 
 import app.catpause.domain.BreakDisplay
+import app.catpause.domain.BreakDuration
 import app.catpause.domain.MonitorEvent
 import app.catpause.domain.MonitorStateMachine
 
 internal interface BreakOverlay {
-    fun show(remainingMillis: Long, endsAt: Long, onConfirmed: () -> Unit)
+    fun show(remainingMillis: Long, endsAt: Long, durationMillis: Long, onConfirmed: () -> Unit)
     fun hide()
 }
 
@@ -28,15 +29,17 @@ internal class MonitorUseCase(private val overlay: BreakOverlay) {
 
     val activeApp get() = state.activeApp
 
-    fun tick(observedAt: Long, now: Long, excluded: Boolean = false) =
-        render(state.tick(observedAt, now, limits, excluded), now)
+    fun tick(
+        observedAt: Long, now: Long, excluded: Boolean = false,
+        duration: BreakDuration = BreakDuration.FIVE
+    ) = render(state.tick(observedAt, now, limits, excluded, duration), now)
 
     private fun render(display: BreakDisplay, now: Long) {
         when (display) {
             BreakDisplay.Hidden -> overlay.hide()
             BreakDisplay.Unchanged -> Unit
             is BreakDisplay.Visible -> overlay.show(
-                display.remainingMillis, now + display.remainingMillis, state::acknowledgeInterruption
+                display.remainingMillis, now + display.remainingMillis, display.durationMillis, state::acknowledgeInterruption
             )
         }
     }

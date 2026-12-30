@@ -42,6 +42,7 @@ class UsageMonitorService : Service() {
     private var running = false
 
     private val changed = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == PausePreferences.BREAK_MINUTES) return@OnSharedPreferenceChangeListener
         if (key == PausePreferences.YOUTUBE_ENABLED || key == PausePreferences.YOUTUBE_WORDS) {
             return@OnSharedPreferenceChangeListener
         }
@@ -162,7 +163,7 @@ class UsageMonitorService : Service() {
             val now = SystemClock.elapsedRealtime()
             val observedAt = reader.read(System.currentTimeMillis(), now, monitor::onEvent)
             // Don't block another app while the foreground is unknown.
-            if (observedAt == null) overlay.hide() else monitor.tick(observedAt, now, excludedByTitle())
+            if (observedAt == null) overlay.hide() else monitor.tick(observedAt, now, excludedByTitle(), preferences.breakDuration)
         }
         handler.postDelayed(poll, POLL_MILLIS)
     }
