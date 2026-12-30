@@ -108,6 +108,13 @@ internal class PausePreferences(context: Context) : SettingsRepository {
         get() = storage.getStringSet(FOCUS_APPS, null).orEmpty()
         set(value) = storage.edit().putStringSet(FOCUS_APPS, value).apply()
 
+    override fun saveFocusScope(selectedOnly: Boolean, apps: Set<String>) {
+        storage.edit()
+            .putBoolean(FOCUS_SELECTED_ONLY, selectedOnly)
+            .putStringSet(FOCUS_APPS, apps)
+            .apply()
+    }
+
     override var youtubeRule: YouTubeRule
         get() = YouTubeRule(
             storage.getBoolean(YOUTUBE_ENABLED, false),

@@ -12,6 +12,7 @@ internal interface SettingsRepository {
     var focusMode: Boolean
     var focusSelectedOnly: Boolean
     var focusApps: Set<String>
+    fun saveFocusScope(selectedOnly: Boolean, apps: Set<String>)
 
     fun focusEnabledFor(app: String?): Boolean =
         focusMode && (!focusSelectedOnly || app != null && app in focusApps)

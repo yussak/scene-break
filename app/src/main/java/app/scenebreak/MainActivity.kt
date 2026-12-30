@@ -115,13 +115,6 @@ open class MainActivity : Activity() {
                 showFocusOptions()
             }
         }
-        findViewById<RadioGroup>(R.id.focus_scope).apply {
-            check(if (preferences.focusSelectedOnly) R.id.focus_selected else R.id.focus_all)
-            setOnCheckedChangeListener { _, id ->
-                preferences.focusSelectedOnly = id == R.id.focus_selected
-                showFocusOptions()
-            }
-        }
 
         findViewById<Button>(R.id.free_time).setOnClickListener { editFreeTime() }
         usageSettings = findViewById<Button>(R.id.usage_settings_button).apply {
@@ -199,37 +192,49 @@ open class MainActivity : Activity() {
     }
 
     private fun showFocusOptions() {
-        findViewById<View>(R.id.focus_options).visibility =
-            if (preferences.focusMode) View.VISIBLE else View.GONE
-        findViewById<View>(R.id.focus_apps).visibility =
-            if (preferences.focusSelectedOnly) View.VISIBLE else View.GONE
-        val total = preferences.appLimits.size
-        val count = preferences.focusApps.size
         findViewById<Button>(R.id.focus_picker).apply {
-            text = getString(R.string.focus_picker_count, count, total)
-            isEnabled = total > 0
+            visibility = if (preferences.focusMode) View.VISIBLE else View.GONE
+            text = if (preferences.focusSelectedOnly) {
+                getString(R.string.focus_picker_count, preferences.focusApps.size, preferences.appLimits.size)
+            } else {
+                getString(R.string.focus_picker_all)
+            }
         }
-        findViewById<View>(R.id.focus_empty).visibility =
-            if (count == 0) View.VISIBLE else View.GONE
     }
 
     private fun chooseFocusApps(apps: List<String>, names: Map<String, String?>) {
+        val content = layoutInflater.inflate(R.layout.focus_dialog, null)
+        val scope = content.findViewById<RadioGroup>(R.id.focus_scope)
+        val list = content.findViewById<ListView>(R.id.focus_apps)
+        val empty = content.findViewById<TextView>(R.id.focus_empty)
+        scope.check(if (preferences.focusSelectedOnly) R.id.focus_selected else R.id.focus_all)
+        list.adapter = ArrayAdapter(this, android.R.layout.simple_list_item_multiple_choice, apps.map { names[it] ?: it })
         val selected = preferences.focusApps
-        val labels = apps.map { names[it] ?: it }.toTypedArray()
-        val picker = AlertDialog.Builder(this)
+        apps.forEachIndexed { index, app ->
+            if (app in selected) list.setItemChecked(index, true)
+        }
+
+        fun updateChoices() {
+            val limited = scope.checkedRadioButtonId == R.id.focus_selected
+            list.visibility = if (limited) View.VISIBLE else View.GONE
+            empty.visibility = if (limited && list.checkedItemCount == 0) View.VISIBLE else View.GONE
+        }
+        scope.setOnCheckedChangeListener { _, _ -> updateChoices() }
+        list.setOnItemClickListener { _, _, _, _ -> updateChoices() }
+        updateChoices()
+
+        AlertDialog.Builder(this)
             .setTitle(R.string.focus_picker_title)
-            .setMultiChoiceItems(labels, null, null)
+            .setView(content)
             .setNegativeButton(android.R.string.cancel, null)
-            .setPositiveButton(R.string.save) { dialog, _ ->
-                val list = (dialog as AlertDialog).listView
-                preferences.focusApps = apps.filterIndexed { index, _ -> list.isItemChecked(index) }.toSet()
+            .setPositiveButton(R.string.save) { _, _ ->
+                preferences.saveFocusScope(
+                    scope.checkedRadioButtonId == R.id.focus_selected,
+                    apps.filterIndexed { index, _ -> list.isItemChecked(index) }.toSet()
+                )
                 showFocusOptions()
             }
             .show()
-        // Include selections below the fold even if the user saves without scrolling.
-        apps.forEachIndexed { index, app ->
-            if (app in selected) picker.listView.setItemChecked(index, true)
-        }
     }
 
     private fun refresh() {
