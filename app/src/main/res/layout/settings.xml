@@ -113,6 +113,13 @@
                 android:minHeight="48dp"
                 android:text="@string/cat_mode"
                 android:textSize="17sp" />
+
+            <Button
+                android:id="@+id/free_time"
+                style="@style/SettingsButton"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                android:text="@string/free_none" />
         </LinearLayout>
 
         <Button

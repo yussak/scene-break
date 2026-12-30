@@ -21,11 +21,14 @@ import android.os.Process
 import android.os.SystemClock
 import android.provider.Settings
 import app.catpause.application.MonitorUseCase
+import app.catpause.domain.FreeTime
 import app.catpause.domain.YOUTUBE
 import app.catpause.infrastructure.playingYouTubeTitle
 import app.catpause.infrastructure.PausePreferences
 import app.catpause.infrastructure.UsageEventReader
 import app.catpause.presentation.BreakOverlayController
+import java.time.Instant
+import java.time.ZoneId
 
 class UsageMonitorService : Service() {
     private val handler = Handler(Looper.getMainLooper())
@@ -34,6 +37,8 @@ class UsageMonitorService : Service() {
     private lateinit var reader: UsageEventReader
     private val poll = Runnable { pollForegroundApp() }
     private lateinit var preferences: PausePreferences
+    private var freeTime: FreeTime? = null
+    private var unrestricted = false
     private var running = false
 
     private val changed = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -107,8 +112,20 @@ class UsageMonitorService : Service() {
     private fun restartPolling() {
         handler.removeCallbacks(poll)
         reader.restart()
-        monitor.configure(preferences.activeLimits)
+        freeTime = preferences.freeTime
+        configureLimits(isFreeTime())
         if (running) handler.post(poll)
+    }
+
+    private fun isFreeTime(): Boolean {
+        val window = freeTime ?: return false
+        return Instant.ofEpochMilli(System.currentTimeMillis()).atZone(ZoneId.systemDefault()).toLocalTime() in window
+    }
+
+    private fun configureLimits(free: Boolean) {
+        unrestricted = free
+        // Dropping all targets also clears pending breaks, including focus mode.
+        monitor.configure(if (free) emptyMap() else preferences.activeLimits)
     }
 
     private fun resetForLock() {
@@ -126,6 +143,16 @@ class UsageMonitorService : Service() {
         if (!preferences.enabled || !hasMonitoringPermissions()) {
             monitor.reset()
             stopSelf()
+            return
+        }
+        val free = isFreeTime()
+        if (free != unrestricted) {
+            configureLimits(free)
+            // First read restores the foreground app without charging historical time.
+            reader.restart()
+        }
+        if (free) {
+            handler.postDelayed(poll, POLL_MILLIS)
             return
         }
         // A screen-on or unlock broadcast can precede the actual keyguard release.

@@ -33,6 +33,9 @@ import app.catpause.application.AppRelease
 import app.catpause.application.AppUpdateSource
 import app.catpause.infrastructure.PausePreferences
 import app.catpause.infrastructure.playingYouTubeTitle
+import app.catpause.domain.FreeTime
+import java.time.Instant
+import java.time.ZoneId
 import java.time.Duration
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -92,6 +95,23 @@ class UsageMonitorServiceTest {
     @After
     fun tearDown() {
         if (::controller.isInitialized) controller.destroy()
+    }
+
+    @Test
+    fun `free time clears a focus break and resumes an open app from zero`() {
+        val now = Instant.ofEpochMilli(SystemClock.uptimeMillis()).atZone(ZoneId.systemDefault()).toLocalTime()
+        preferences.focusMode = true
+        preferences.setLimit(TARGET_APP.packageName, 10)
+        preferences.freeTime = FreeTime(now.plusSeconds(20), now.plusSeconds(80))
+        openWindow(TARGET_APP)
+        advance(15_000)
+        assertTrue(overlays().isNotEmpty())
+        advance(6_000)
+        assertTrue(overlays().isEmpty())
+        advance(63_000)
+        assertTrue(overlays().isEmpty())
+        advance(10_000)
+        assertTrue(overlays().isNotEmpty())
     }
 
     @Test

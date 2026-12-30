@@ -1,6 +1,8 @@
 package app.catpause
 
 import android.app.Activity
+import android.app.TimePickerDialog
+import java.time.LocalTime
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -31,6 +33,7 @@ import app.catpause.application.SettingsRepository
 import app.catpause.application.monitoringStatus
 import app.catpause.domain.YOUTUBE
 import app.catpause.domain.YouTubeRule
+import app.catpause.domain.FreeTime
 import app.catpause.domain.keywordKey
 import app.catpause.infrastructure.hasPlaybackAccess
 import app.catpause.infrastructure.GitHubUpdates
@@ -94,6 +97,7 @@ open class MainActivity : Activity() {
             isChecked = !preferences.landscapeMode
             setOnCheckedChangeListener { _, checked -> preferences.landscapeMode = !checked }
         }
+        findViewById<Button>(R.id.free_time).setOnClickListener { editFreeTime() }
         usageSettings = findViewById<Button>(R.id.usage_settings_button).apply {
             setOnClickListener { openSettings(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
         }
@@ -124,7 +128,54 @@ open class MainActivity : Activity() {
 
     internal open fun createUpdateSource(): AppUpdateSource = GitHubUpdates(applicationContext)
 
+    private fun editFreeTime() {
+        val current = preferences.freeTime
+        var start = current?.start ?: LocalTime.of(18, 0)
+        var end = current?.end ?: LocalTime.of(22, 0)
+        val fields = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        fun timeButton(label: Int, initial: LocalTime, update: (LocalTime) -> Unit) {
+            val button = Button(this)
+            var time = initial
+            button.text = getString(label, time)
+            button.setOnClickListener {
+                TimePickerDialog(this, { _, hour, minute ->
+                    time = LocalTime.of(hour, minute)
+                    update(time)
+                    button.text = getString(label, time)
+                }, time.hour, time.minute, true).show()
+            }
+            fields.addView(button, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+        timeButton(R.string.free_start, start) { start = it }
+        timeButton(R.string.free_end, end) { end = it }
+        val builder = AlertDialog.Builder(this)
+            .setTitle(R.string.free_time)
+            .setView(fields)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.save, null)
+        if (current != null) {
+            builder.setNeutralButton(R.string.clear_free_time) { _, _ ->
+                preferences.freeTime = null
+                refresh()
+            }
+        }
+        val dialog = builder.show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            if (start == end) {
+                Toast.makeText(this, R.string.free_invalid, Toast.LENGTH_SHORT).show()
+            } else {
+                preferences.freeTime = FreeTime(start, end)
+                refresh()
+                dialog.dismiss()
+            }
+        }
+    }
+
     private fun refresh() {
+        findViewById<Button>(R.id.free_time).text = preferences.freeTime?.let {
+            val label = if (it.start < it.end) R.string.free_range else R.string.free_overnight
+            getString(label, it.start, it.end)
+        } ?: getString(R.string.free_none)
         val limits = preferences.appLimits
         val appNames = limits.keys.associateWith(::appName)
         val collator = Collator.getInstance()

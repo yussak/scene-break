@@ -1,8 +1,10 @@
 package app.catpause.infrastructure
 
 import android.content.Context
+import java.time.LocalTime
 import app.catpause.domain.YOUTUBE
 import app.catpause.domain.YouTubeRule
+import app.catpause.domain.FreeTime
 import app.catpause.application.SettingsRepository
 import app.catpause.application.SettingsRepository.Companion.DEBUG_LIMIT_SECONDS
 import app.catpause.application.SettingsRepository.Companion.DEFAULT_LIMIT_SECONDS
@@ -34,6 +36,19 @@ internal class PausePreferences(context: Context) : SettingsRepository {
             editor.apply()
         }
     }
+
+    override var freeTime: FreeTime?
+        get() {
+            val start = storage.getString("free_start", null) ?: return null
+            val end = storage.getString("free_end", null) ?: return null
+            return FreeTime(LocalTime.parse(start), LocalTime.parse(end))
+        }
+        set(value) {
+            storage.edit()
+                .putString("free_start", value?.start?.toString())
+                .putString("free_end", value?.end?.toString())
+                .apply()
+        }
 
     override val appLimits: Map<String, Int>
         get() = storage.all.mapNotNull { (key, value) ->

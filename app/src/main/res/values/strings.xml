@@ -1,4 +1,12 @@
 <resources>
+    <string name="free_time">制限しない時間帯</string>
+    <string name="free_start">開始　%1$s</string>
+    <string name="free_end">終了　%1$s</string>
+    <string name="free_invalid">開始と終了は異なる時刻にしてください</string>
+    <string name="clear_free_time">設定を解除</string>
+    <string name="free_none">制限しない時間帯　なし</string>
+    <string name="free_range">制限しない時間帯　毎日 %1$s〜%2$s</string>
+    <string name="free_overnight">制限しない時間帯　毎日 %1$s〜翌%2$s</string>
     <string name="app_name">scene break</string>
     <string name="target_label">対象アプリ</string>
     <string name="add_app">アプリを追加</string>
