@@ -1,5 +1,6 @@
 package app.catpause.application
 
+import app.catpause.domain.BreakDuration
 import app.catpause.domain.MonitorEvent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -27,6 +28,22 @@ class MonitorUseCaseTest {
     private val overlay = Overlay()
     private val monitor = MonitorUseCase(overlay).apply { configure(mapOf("a" to 10, "b" to 10)) }
     private val resume = MonitorEvent.Resume("a", "First")
+
+    @Test
+    fun `changing duration leaves the current deadline intact to the last millisecond`() {
+        monitor.onEvent(resume, 0)
+        monitor.tick(10_000, 10_000, duration = BreakDuration.THREE)
+        assertEquals(190_000L, overlay.deadline)
+        monitor.tick(189_000, 189_000, duration = BreakDuration.TEN)
+        assertEquals(1_000L, overlay.remaining)
+        monitor.tick(189_999, 189_999, duration = BreakDuration.TEN)
+        assertEquals(1L, overlay.remaining)
+        monitor.tick(190_000, 190_000, duration = BreakDuration.TEN)
+        assertNull(overlay.remaining)
+        monitor.tick(200_000, 200_000, duration = BreakDuration.TEN)
+        assertEquals(600_000L, overlay.remaining)
+        assertEquals(800_000L, overlay.deadline)
+    }
 
     @Test
     fun `returning from home keeps the same break deadline`() {
