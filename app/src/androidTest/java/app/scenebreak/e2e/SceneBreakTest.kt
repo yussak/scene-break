@@ -1,5 +1,6 @@
 package app.scenebreak.e2e
 
+import android.os.SystemClock
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
@@ -78,19 +79,20 @@ class SceneBreakTest {
     @Test
     @JvmName("breakAppearsAtTheLimitAndTheFullHoldReturnsToHome")
     fun `the overlay appears at the limit and a full hold returns to the home screen`() {
+        val launchedAt = SystemClock.elapsedRealtime()
         openTarget(freshTask = true)
         counter(0).click()
         counter(1)
-        assertBreakStaysHidden(1_500)
+        checkBeforeLimit(launchedAt)
         requireObject(endButton, 7_000)
         val countdown = By.res(APP, "break_countdown")
         val initialTime = requireObject(countdown).text
         assertTrue(initialTime.matches(Regex("あと [0-5]:[0-5][0-9]")))
 
-        holdCat(9_000)
+        holdEndButton(9_000)
         requireObject(endButton)
         assertNotEquals(initialTime, requireObject(countdown).text)
-        holdCat(10_500)
+        holdEndButton(10_500)
         assertTrue("The overlay should disappear after the full hold", device.wait(Until.gone(endButton), UI_TIMEOUT))
         requireObject(By.pkg(device.launcherPackageName))
 
@@ -102,9 +104,10 @@ class SceneBreakTest {
     @Test
     @JvmName("returningFromHomeResumesTheCountdown")
     fun `returning from the home screen resumes the countdown`() {
+        val launchedAt = SystemClock.elapsedRealtime()
         openTarget(freshTask = true)
         counter(0)
-        assertBreakStaysHidden(1_500)
+        checkBeforeLimit(launchedAt)
 
         assertTrue(device.pressHome())
         requireObject(By.pkg(device.launcherPackageName))
@@ -115,7 +118,7 @@ class SceneBreakTest {
 
     private fun openTarget(freshTask: Boolean = false) {
         val flags = if (freshTask) "0x10008000" else "0x10000000"
-        val start = device.executeShellCommand("am start -W -f $flags -n $TARGET_PACKAGE/app.scenebreak.e2e.TargetActivity 2>&1")
+        val start = device.executeShellCommand("am start -W -f $flags -n $TARGET_PACKAGE/app.scenebreak.e2e.TargetActivity")
         assertTrue("Could not open the test app: $start", start.contains("Status: ok"))
         requireObject(By.pkg(TARGET_PACKAGE).textStartsWith("Test count: "))
     }
@@ -123,9 +126,16 @@ class SceneBreakTest {
     private fun counter(value: Int): UiObject2 =
         requireObject(By.pkg(TARGET_PACKAGE).text("Test count: $value"))
 
-    private fun holdCat(milliseconds: Int) {
+    private fun holdEndButton(milliseconds: Int) {
         val center = requireObject(endButton).visibleCenter
         device.executeShellCommand("input swipe ${center.x} ${center.y} ${center.x} ${center.y} $milliseconds")
+    }
+
+    private fun checkBeforeLimit(launchedAt: Long) {
+        // The 3-second limit includes cold start and UI Automator lookup time.
+        val elapsed = SystemClock.elapsedRealtime() - launchedAt
+        assertTrue("Test setup exceeded the 3-second limit: ${elapsed}ms", elapsed < 3_000)
+        assertBreakStaysHidden((1_500 - elapsed).coerceAtLeast(1L))
     }
 
     private fun assertBreakStaysHidden(milliseconds: Long) {
