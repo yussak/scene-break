@@ -56,4 +56,8 @@
     <string name="update_permission_needed">更新するには、scene breakからのインストールを許可してください</string>
     <string name="update_install_failed">更新をインストールできませんでした</string>
     <string name="update_screen_unavailable">Androidの確認画面を開けませんでした</string>
+    <string name="focus_all">すべての監視アプリ</string>
+    <string name="focus_selected">指定したアプリのみ</string>
+    <string name="focus_empty">対象が未選択のため、すべて通常モードです。</string>
+    <string name="focus_app_description">%1$s に集中モードを適用</string>
 </resources>

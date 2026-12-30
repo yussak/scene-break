@@ -46,8 +46,10 @@ class UsageMonitorService : Service() {
         if (key == PausePreferences.YOUTUBE_ENABLED || key == PausePreferences.YOUTUBE_WORDS) {
             return@OnSharedPreferenceChangeListener
         }
-        if (key == PausePreferences.FOCUS_MODE) {
-            overlay.focusMode = preferences.focusMode
+        if (key == PausePreferences.FOCUS_MODE || key == PausePreferences.FOCUS_SELECTED_ONLY ||
+            key == PausePreferences.FOCUS_APPS
+        ) {
+            updateFocusMode()
             return@OnSharedPreferenceChangeListener
         }
         restartPolling()
@@ -159,9 +161,19 @@ class UsageMonitorService : Service() {
             val now = SystemClock.elapsedRealtime()
             val observedAt = reader.read(System.currentTimeMillis(), now, monitor::onEvent)
             // Don't block another app while the foreground is unknown.
-            if (observedAt == null) overlay.hide() else monitor.tick(observedAt, now, excludedByTitle(), preferences.breakDuration)
+            if (observedAt == null) {
+                overlay.hide()
+            } else {
+                updateFocusMode()
+                monitor.tick(observedAt, now, excludedByTitle(), preferences.breakDuration)
+            }
         }
         handler.postDelayed(poll, POLL_MILLIS)
+    }
+
+    private fun updateFocusMode() {
+        val enabled = preferences.focusEnabledFor(monitor.target)
+        if (overlay.focusMode != enabled) overlay.focusMode = enabled
     }
 
     private fun excludedByTitle(): Boolean {

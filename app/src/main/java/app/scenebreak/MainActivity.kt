@@ -110,7 +110,17 @@ open class MainActivity : Activity() {
         }
         findViewById<Switch>(R.id.focus_mode_switch).apply {
             isChecked = preferences.focusMode
-            setOnCheckedChangeListener { _, checked -> preferences.focusMode = checked }
+            setOnCheckedChangeListener { _, checked ->
+                preferences.focusMode = checked
+                showFocusOptions()
+            }
+        }
+        findViewById<RadioGroup>(R.id.focus_scope).apply {
+            check(if (preferences.focusSelectedOnly) R.id.focus_selected else R.id.focus_all)
+            setOnCheckedChangeListener { _, id ->
+                preferences.focusSelectedOnly = id == R.id.focus_selected
+                showFocusOptions()
+            }
         }
 
         findViewById<Button>(R.id.free_time).setOnClickListener { editFreeTime() }
@@ -188,6 +198,15 @@ open class MainActivity : Activity() {
         }
     }
 
+    private fun showFocusOptions() {
+        findViewById<View>(R.id.focus_options).visibility =
+            if (preferences.focusMode) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.focus_apps).visibility =
+            if (preferences.focusSelectedOnly) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.focus_empty).visibility =
+            if (preferences.focusApps.isEmpty()) View.VISIBLE else View.GONE
+    }
+
     private fun refresh() {
         findViewById<Button>(R.id.free_time).text = preferences.freeTime?.let {
             val label = if (it.start < it.end) R.string.free_range else R.string.free_overnight
@@ -203,9 +222,23 @@ open class MainActivity : Activity() {
             refreshMonitoring(appNames.any { (app, name) -> name != null && preferences.isTargetEnabled(app) })
         }
 
+        showFocusOptions()
+        val choices = findViewById<LinearLayout>(R.id.focus_choices)
+        choices.removeAllViews()
         targetList.removeAllViews()
         for (app in sortedApps) {
             val label = appNames[app] ?: app
+            choices.addView(CheckBox(this).apply {
+                text = label
+                contentDescription = getString(R.string.focus_app_description, label)
+                minHeight = (48 * resources.displayMetrics.density).toInt()
+                isChecked = app in preferences.focusApps
+                setOnCheckedChangeListener { _, checked ->
+                    val selected = preferences.focusApps
+                    preferences.focusApps = if (checked) selected + app else selected - app
+                    showFocusOptions()
+                }
+            })
             val seconds = limits.getValue(app)
             val duration = if (seconds < 60) {
                 getString(R.string.seconds, seconds)

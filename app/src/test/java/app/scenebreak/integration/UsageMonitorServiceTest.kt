@@ -851,6 +851,49 @@ class UsageMonitorServiceTest {
     }
 
     @Test
+    fun `focus selection survives the switch but not target removal`() {
+        val settings = Robolectric.buildActivity(OfflineSettingsActivity::class.java).setup()
+        try {
+            val activity = settings.get()
+            val toggle = activity.findViewById<View>(R.id.focus_mode_switch)
+            assertFalse(preferences.focusMode)
+            toggle.performClick()
+            assertTrue(preferences.focusEnabledFor(TARGET_APP.packageName))
+            activity.findViewById<View>(R.id.focus_selected).performClick()
+            assertFalse(preferences.focusEnabledFor(TARGET_APP.packageName))
+            activity.findViewById<android.widget.LinearLayout>(R.id.focus_choices)
+                .getChildAt(0).performClick()
+            toggle.performClick()
+            assertFalse(preferences.focusEnabledFor(TARGET_APP.packageName))
+            toggle.performClick()
+            assertTrue(PausePreferences(service).focusEnabledFor(TARGET_APP.packageName))
+            preferences.removeTarget(TARGET_APP.packageName)
+            assertTrue(preferences.focusApps.isEmpty())
+        } finally {
+            settings.pause().stop().destroy()
+        }
+    }
+
+    @Test
+    fun `focus follows the app and changing selection keeps the break`() {
+        preferences.focusMode = true
+        preferences.focusSelectedOnly = true
+        preferences.focusApps = setOf(TARGET_APP.packageName)
+        preferences.setLimit(OTHER_APP.packageName, 60)
+        openWindow(TARGET_APP)
+        advance(61_000)
+        assertEquals(View.GONE, overlays().single().findViewById<View>(R.id.end_break_button).visibility)
+        openWindow(OTHER_APP)
+        advance(61_000)
+        val button = overlays().single().findViewById<View>(R.id.end_break_button)
+        assertEquals(View.VISIBLE, button.visibility)
+        val remaining = breakCountdown()
+        preferences.focusApps = setOf(OTHER_APP.packageName)
+        assertEquals(View.GONE, button.visibility)
+        assertEquals(remaining, breakCountdown())
+    }
+
+    @Test
     fun `a landscape stays visible while focus mode changes`() {
         openWindow(TARGET_APP)
         advance(60_000)

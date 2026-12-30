@@ -24,7 +24,7 @@ internal class MonitorStateMachine {
     private var visit: Visit = Visit.Idle
     private val sessions = mutableMapOf<String, UsageSession>()
     val activeApp get() = (visit as? Visit.Active)?.app
-    private val target: String?
+    val target: String?
         get() = when (val current = visit) {
             Visit.Idle -> null
             is Visit.Active -> current.app
