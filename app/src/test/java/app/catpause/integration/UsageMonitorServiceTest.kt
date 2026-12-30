@@ -814,11 +814,11 @@ class UsageMonitorServiceTest {
         assertCatAfter(40_000)
         assertEquals("あと 3:00", breakCountdown())
         preferences.breakDuration = BreakDuration.TEN
-        advance(179_000)
+        advance(179_500)
         assertEquals("あと 0:01", breakCountdown())
-        advance(2_000)
+        advance(1_500)
         assertTrue(overlays().isEmpty())
-        advance(60_000)
+        advance(60_500)
         assertEquals("あと 10:00", breakCountdown())
     }
 
