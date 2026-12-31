@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>集中モード | scene break</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff9ef;color:#251e19;font:15px/1.5 system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding:20px}
+header,label,footer,.app{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{font:bold 23px Georgia;color:#a24222}
+small,p,footer{font:13px/1.6 system-ui;color:#635248}
+h1{font-size:23px;margin:20px 0 12px}
+section{background:white;border:1px solid #e5d7c9;border-radius:22px;padding:18px;margin-bottom:14px}
+#scene{background:linear-gradient(#14232270,#122219a8),url('../app/src/main/res/drawable-nodpi/scene_lake.webp') center 48%/cover;color:white;text-align:center;padding:28px 6px;border:0}
+strong{display:block;font:600 56px/1.3 system-ui;font-variant-numeric:tabular-nums;letter-spacing:-2px}
+#track{height:8px;margin:12px auto 0;width:78%;background:#ffffff52;border-radius:9px;overflow:hidden}
+#fill{height:100%;background:white}
+button,select{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:24px;padding:10px 15px;background:#faeee4;color:#923a1c}
+button:disabled,select:disabled{cursor:default;opacity:.55}
+.app{padding:9px 0;border-bottom:1px solid #eee5dd}
+.app b{flex:1}
+i{background:#161616;color:white;width:32px;line-height:32px;border-radius:10px;text-align:center;font-style:normal}
+#yt{background:#e92323}
+#play{color:white;background:#a24222;width:100%;margin-top:16px;padding:13px}
+p{margin:10px 0 0;text-align:center}
+label+label{margin-top:10px}
+footer button{background:none;padding:6px}
+</style>
+<main>
+<header>scene break <small>体験版</small></header>
+<h1>集中モード</h1>
+<section id="scene">
+<div id="caption">休憩まであと</div>
+<strong id="clock"></strong>
+<div id="status" aria-live="polite"></div>
+<div id="track"><div id="fill"></div></div>
+</section>
+<section>
+<b>対象アプリ</b>
+<div class="app"><i id="yt">▶</i><b>YouTube</b><span id="youtube"></span><button id="addY">＋1分</button></div>
+<div class="app"><i>𝕏</i><b>X</b><span id="twitter"></span><button id="addX">＋1分</button></div>
+<button id="play"></button>
+<p>デモでは1秒で1分進みます。<br>「＋1分」で好きな順に試すこともできます。</p>
+</section>
+<section>
+<label>合計の利用上限<select id="limit"><option value="5">5分</option><option value="10" selected>10分</option><option value="15">15分</option></select></label>
+<label>休憩時間（全アプリ共通）<select id="duration"><option value="3">3分</option><option value="5" selected>5分</option><option value="10">10分</option></select></label>
+<p>集中モード中は対象アプリの個別上限をお休みします。</p>
+</section>
+<footer>端末のアプリには影響しません<button id="reset">最初に戻す</button></footer>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const limit = () => Number(el('limit').value);
+const duration = () => Number(el('duration').value);
+let y = 0, x = 0, rest = 0, playing = false, timer;
+function draw(message) {
+  const remaining = rest || limit() - y - x;
+  el('caption').textContent = rest ? '一緒に休憩中' : '休憩まであと';
+  el('clock').textContent = String(remaining).padStart(2,'0') + ':00';
+  el('status').textContent = rest ? 'YouTube も X も休憩中' : message;
+  el('fill').style.width = 100 * remaining / (rest ? duration() : limit()) + '%';
+  el('youtube').textContent = y + '分';
+  el('twitter').textContent = x + '分';
+  for (const id of ['addY','addX']) {
+    el(id).disabled = playing || !!rest;
+    el(id).textContent = rest ? '休憩中' : '＋1分';
+  }
+  el('limit').disabled = !!(x || y || playing);
+  el('duration').disabled = !!rest;
+  el('play').disabled = !!rest;
+  el('play').textContent = rest ? '休憩後に自動で再開できます' :
+    playing ? 'デモを一時停止' : x+y ? '残りを自動で進める' : 'デモを再生';
+}
+function reset(message) {
+  clearInterval(timer);
+  playing = false;
+  y = x = rest = 0;
+  draw(message);
+}
+function useApp(isYoutube) {
+  if (rest) return;
+  if (isYoutube) y++;
+  else x++;
+  if (x+y === limit()) {
+    clearInterval(timer);
+    playing = false;
+    rest = duration();
+    timer = setInterval(() => {
+      if (--rest === 0) reset('休憩終了 · 両方とも使えます');
+      else draw();
+    }, 1000);
+  }
+  draw((isYoutube ? 'YouTube' : 'X') + ' を利用 · 合計 ' + (x+y) + '分');
+}
+el('addY').onclick = () => useApp(true);
+el('addX').onclick = () => useApp(false);
+el('play').onclick = () => {
+  playing = !playing;
+  clearInterval(timer);
+  if (playing) timer = setInterval(() => useApp(y < Math.round(limit() * .7)), 1000);
+  draw(playing ? 'デモ再生中' : '一時停止中');
+};
+function start() { reset('YouTube と X で ' + limit() + '分を共有'); }
+el('limit').onchange = el('reset').onclick = start;
+start();
+</script>
+</html>
