@@ -23,6 +23,7 @@ import android.provider.Settings
 import app.scenebreak.application.MonitorUseCase
 import app.scenebreak.domain.FreeTime
 import app.scenebreak.domain.YOUTUBE
+import app.scenebreak.infrastructure.pauseYouTubePlayback
 import app.scenebreak.infrastructure.playingYouTubeTitle
 import app.scenebreak.infrastructure.PausePreferences
 import app.scenebreak.infrastructure.UsageEventReader
@@ -33,7 +34,11 @@ import java.time.ZoneId
 class UsageMonitorService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private val overlay by lazy { BreakOverlayController(this, preferences.focusMode) }
-    private val monitor by lazy { MonitorUseCase(overlay) }
+    private val monitor by lazy {
+        MonitorUseCase(overlay) { app ->
+            if (app == YOUTUBE) pauseYouTubePlayback()
+        }
+    }
     private lateinit var reader: UsageEventReader
     private val poll = Runnable { pollForegroundApp() }
     private lateinit var preferences: PausePreferences

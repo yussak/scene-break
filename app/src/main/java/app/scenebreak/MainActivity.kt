@@ -506,10 +506,10 @@ open class MainActivity : Activity() {
         }
         toggle.setOnCheckedChangeListener { _, enabled ->
             options.visibility = if (enabled) View.VISIBLE else View.GONE
-            if (enabled) refreshYoutubeAccess()
         }
         options.visibility = View.GONE
         toggle.isChecked = rule.enabled
+        refreshYoutubeAccess()
     }
 
     private fun refreshYoutubeAccess() {

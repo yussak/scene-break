@@ -1087,6 +1087,7 @@ class UsageMonitorServiceTest {
         withLimitDialog { dialog, _ ->
             val toggle = dialog.findViewById<android.widget.Switch>(R.id.youtube_enabled)
             assertFalse(toggle.isChecked)
+            assertTrue(dialog.findViewById<Button>(R.id.youtube_access).isShown)
             toggle.performClick()
             assertEquals(View.VISIBLE, dialog.findViewById<Button>(R.id.youtube_access).visibility)
             val field = dialog.findViewById<EditText>(R.id.youtube_words)
@@ -1117,6 +1118,52 @@ class UsageMonitorServiceTest {
         preferences.removeTarget(youtube)
         assertFalse(preferences.youtubeRule.enabled)
         assertTrue(preferences.youtubeRule.words.isEmpty())
+    }
+
+    @Test
+    fun `a normal YouTube break pauses playback without title rules`() = checkBreakPause()
+
+    @Test
+    fun `a focus YouTube break pauses playback`() = checkBreakPause(focus = true)
+
+    @Test
+    fun `missing notification access still allows a break`() = checkBreakPause(access = false)
+
+    @Test
+    fun `a different app break leaves YouTube playing`() = checkBreakPause(youtubeTarget = false)
+
+    @Test
+    fun `a YouTube break leaves other media alone`() = checkBreakPause(youtubeSession = false)
+
+    private fun checkBreakPause(
+        focus: Boolean = false,
+        access: Boolean = true,
+        youtubeTarget: Boolean = true,
+        youtubeSession: Boolean = true
+    ) {
+        val youtube = app.scenebreak.domain.YOUTUBE
+        val target = if (youtubeTarget) ComponentName(youtube, "Watch") else TARGET_APP
+        preferences.focusMode = focus
+        if (youtubeTarget) preferences.setLimit(youtube, 60)
+        shadowOf(service.getSystemService(android.app.NotificationManager::class.java))
+            .setNotificationListenerAccessGranted(
+                ComponentName(service, app.scenebreak.infrastructure.PlaybackListener::class.java), access
+            )
+        val session = MediaSession(service, "break")
+        try {
+            val media = session.controller
+            shadowOf(service.getSystemService(MediaSessionManager::class.java)).addController(media)
+            shadowOf(media).setPackageName(if (youtubeSession) youtube else OTHER_APP.packageName)
+            shadowOf(media).setPlaybackState(PlaybackState.Builder().setState(PlaybackState.STATE_PLAYING, 0, 1f).build())
+            val controls = shadowOf(media.transportControls)
+            openWindow(target)
+            assertEquals(0L, controls.lastPerformedAction)
+            assertBreakAfter(60_000)
+            val expected = if (access && youtubeTarget && youtubeSession) PlaybackState.ACTION_PAUSE else 0L
+            assertEquals(expected, controls.lastPerformedAction)
+        } finally {
+            session.release()
+        }
     }
 
     @Test

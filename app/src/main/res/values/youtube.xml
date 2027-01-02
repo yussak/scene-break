@@ -5,4 +5,5 @@
     <string name="youtube_required">除外ワードを入力してください</string>
     <string name="youtube_duplicate">重複するワードがあります</string>
     <string name="youtube_access">通知へのアクセスを設定</string>
+    <string name="youtube_pause_help">通知へのアクセスを許可すると、休憩開始時にYouTubeの再生を一時停止します。</string>
 </resources>

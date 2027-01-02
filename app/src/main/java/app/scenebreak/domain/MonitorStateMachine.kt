@@ -10,7 +10,7 @@ internal sealed interface MonitorEvent {
 internal sealed interface BreakDisplay {
     data object Hidden : BreakDisplay
     data object Unchanged : BreakDisplay
-    data class Visible(val remainingMillis: Long) : BreakDisplay
+    data class Visible(val remainingMillis: Long, val startedFor: String? = null) : BreakDisplay
 }
 
 internal class MonitorStateMachine {
@@ -110,7 +110,7 @@ internal class MonitorStateMachine {
                     remaining > 0 -> BreakDisplay.Visible(remaining)
                     session.remaining(observedAt, limit * 1_000L) == 0L -> {
                         session.startBreak(now, duration.millis)
-                        BreakDisplay.Visible(duration.millis)
+                        BreakDisplay.Visible(duration.millis, startedFor = current.app)
                     }
                     else -> BreakDisplay.Hidden
                 }

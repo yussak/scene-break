@@ -31,12 +31,17 @@
             android:importantForAutofill="no"
             android:inputType="textMultiLine|textNoSuggestions"
             android:minLines="2" />
-
-        <Button
-            android:id="@+id/youtube_access"
-            style="?android:attr/borderlessButtonStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/youtube_access" />
     </LinearLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/youtube_pause_help" />
+
+    <Button
+        android:id="@+id/youtube_access"
+        style="?android:attr/borderlessButtonStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/youtube_access" />
 </LinearLayout>

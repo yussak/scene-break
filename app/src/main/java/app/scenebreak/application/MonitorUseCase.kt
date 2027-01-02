@@ -11,7 +11,10 @@ internal interface BreakOverlay {
     fun finishBreak() = hide()
 }
 
-internal class MonitorUseCase(private val overlay: BreakOverlay) {
+internal class MonitorUseCase(
+    private val overlay: BreakOverlay,
+    private val onBreakStarted: (String) -> Unit = {}
+) {
     private val state = MonitorStateMachine()
     private var limits = emptyMap<String, Int>()
 
@@ -48,9 +51,10 @@ internal class MonitorUseCase(private val overlay: BreakOverlay) {
         when (display) {
             BreakDisplay.Hidden -> overlay.hide()
             BreakDisplay.Unchanged -> Unit
-            is BreakDisplay.Visible -> overlay.show(
-                display.remainingMillis, now + display.remainingMillis, state::acknowledgeInterruption
-            )
+            is BreakDisplay.Visible -> {
+                display.startedFor?.let(onBreakStarted)
+                overlay.show(display.remainingMillis, now + display.remainingMillis, state::acknowledgeInterruption)
+            }
         }
     }
 }
