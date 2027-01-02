@@ -479,6 +479,34 @@ class UsageMonitorServiceTest {
     }
 
     @Test
+    fun `a visible focus break opens home once on expiry`() {
+        val home = registerHome()
+        preferences.focusMode = true
+        openWindow(TARGET_APP)
+        assertBreakAfter(60_000)
+        advance(299_500)
+        assertNull(shadowOf(service).nextStartedActivity)
+        advance(1_500)
+        assertTrue(overlays().isEmpty())
+        assertTrue(home.filterEquals(checkNotNull(shadowOf(service).nextStartedActivity)))
+        advance(2_000)
+        assertNull(shadowOf(service).nextStartedActivity)
+    }
+
+    @Test
+    fun `an expired focus break does not take over another app or reopen home on return`() {
+        registerHome()
+        preferences.focusMode = true
+        openWindow(TARGET_APP)
+        assertBreakAfter(60_000)
+        openWindow(OTHER_APP)
+        advance(301_000)
+        openWindow(TARGET_APP)
+        assertTrue(overlays().isEmpty())
+        assertNull(shadowOf(service).nextStartedActivity)
+    }
+
+    @Test
     fun `a break continues on the home screen and only blocks its target app`() {
         registerHome()
         preferences.setLimit(OTHER_APP.packageName, 60)

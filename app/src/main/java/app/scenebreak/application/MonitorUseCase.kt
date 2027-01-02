@@ -8,6 +8,7 @@ import app.scenebreak.domain.MonitorStateMachine
 internal interface BreakOverlay {
     fun show(remainingMillis: Long, endsAt: Long, onConfirmed: () -> Unit)
     fun hide()
+    fun finishBreak() = hide()
 }
 
 internal class MonitorUseCase(private val overlay: BreakOverlay) {
@@ -33,7 +34,15 @@ internal class MonitorUseCase(private val overlay: BreakOverlay) {
     fun tick(
         observedAt: Long, now: Long, excluded: Boolean = false,
         duration: BreakDuration = BreakDuration.FIVE
-    ) = render(state.tick(observedAt, now, limits, excluded, duration), now)
+    ) {
+        val display = state.tick(observedAt, now, limits, excluded, duration)
+        // Only a timer tick with the target still active can end a visible break.
+        if (display == BreakDisplay.Hidden && state.activeApp != null) {
+            overlay.finishBreak()
+        } else {
+            render(display, now)
+        }
+    }
 
     private fun render(display: BreakDisplay, now: Long) {
         when (display) {

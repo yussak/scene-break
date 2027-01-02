@@ -67,18 +67,7 @@ internal class BreakOverlayController(
         button.applyFocusMode(focusMode)
         button.onConfirmed = {
             onConfirmed()
-            try {
-                context.startActivity(
-                    Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                )
-            } catch (_: ActivityNotFoundException) {
-                Toast.makeText(context, R.string.home_unavailable, Toast.LENGTH_LONG).show()
-            } catch (_: SecurityException) {
-                Toast.makeText(context, R.string.home_unavailable, Toast.LENGTH_LONG).show()
-            } finally {
-                hide()
-            }
+            returnHome()
         }
 
         val params = WindowManager.LayoutParams(
@@ -117,6 +106,26 @@ internal class BreakOverlayController(
         val seconds = (remainingMillis + 999L) / 1_000L
         countdown.text =
             context.getString(R.string.break_countdown, seconds / 60L, seconds % 60L)
+    }
+
+    override fun finishBreak() {
+        if (overlay == null) return
+        if (focusMode) returnHome() else hide()
+    }
+
+    private fun returnHome() {
+        try {
+            context.startActivity(
+                Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(context, R.string.home_unavailable, Toast.LENGTH_LONG).show()
+        } catch (_: SecurityException) {
+            Toast.makeText(context, R.string.home_unavailable, Toast.LENGTH_LONG).show()
+        } finally {
+            hide()
+        }
     }
 
     override fun hide() {
